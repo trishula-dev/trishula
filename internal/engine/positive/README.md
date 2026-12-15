@@ -1,6 +1,6 @@
 # positive
 
-spec §11.5 positive security — ladder stage **S4**: validate what a request
+[Spec §11.5 — Positive security (schema) and API discovery](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#115-positive-security-schema-and-api-discovery) positive security — ladder stage **S4**: validate what a request
 IS before spending rungs on what it DOES. An allowlist, not another
 signature set: a request the schema cannot describe is rejected, so an
 attacker's novelty is an error, not a challenge to parse.
@@ -17,7 +17,7 @@ attacker's novelty is an error, not a challenge to parse.
   the exact violated field path (`body.messages[2].role: …`).
 - **Policy**: route-pattern → schema mapping plus the default action for
   unmatched routes (v0 passes them through — fail-open default per spec
-  §0.1; enforcement flips per policy in v1).
+ [Spec §8.1 — Design principles](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#81-design-principles); enforcement flips per policy in v1).
 - Verdicts are **shadow**: fragments in the ladder vocabulary
   (`ladder.ActionLog` on violations — decisive `block` arrives with
   enforcement), returned through the generic fragment surface (nil view →
@@ -25,7 +25,7 @@ attacker's novelty is an error, not a challenge to parse.
 
 ## Learn mode and drift telemetry (TR-18)
 
-§11.5's second half runs over the same v0 subset rules on the same
+[Spec §11.5 — Positive security (schema) and API discovery](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#115-positive-security-schema-and-api-discovery)'s second half runs over the same v0 subset rules on the same
 package:
 
 - **Discovery** (`Discoverer`): the caller feeds `Sample` values (method +
@@ -67,12 +67,12 @@ exists.
   keys on the exact path, matching the `Policy` match rule).
 - Methods beyond `post` (the `Skipped` record names them; their schemas
   stay uninferred).
-- Response-side schema (the §11.5 exfiltration guard) — roadmap Phase 2
-  (§20.2).
+- Response-side schema (the [Spec §11.5 — Positive security (schema) and API discovery](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#115-positive-security-schema-and-api-discovery) exfiltration guard) — roadmap Phase 2
+  ([Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing)).
 - Headers, query and path-parameter validation — body-only today.
 - `pattern`/`maxLength` coverage beyond strings (array `maxItems`,
   object `maxProperties`), `minLength`, `uniqueItems`.
 - Typed S4 ladder wiring once the engine's typed view carries the body
   (until then TR-13a integrates via the fragment surface).
-- The §11.7 promotion lifecycle (learn → shadow → enforce gates: sample
+- The [Spec §11.7 — Rule lifecycle (shadow-first)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#117-rule-lifecycle-shadow-first) promotion lifecycle (learn → shadow → enforce gates: sample
   volume, convergence, shadow false-positive budget).

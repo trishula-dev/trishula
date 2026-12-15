@@ -393,7 +393,7 @@ func TestCensusCatchesCloseOnlyResidue(t *testing.T) {
 }
 
 // TestUninstallConformance: the uninstall contract. The teardown order
-// (spec §16.4) runs over the managed interface: per-hook detach, TC filter
+// ([Spec §16.4 — Lifecycle of Trishula in a cluster](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#164-lifecycle-of-trishula-in-a-cluster)) runs over the managed interface: per-hook detach, TC filter
 // removal, the BPFFS subtree sweep — then the census reads zero.
 func TestUninstallConformance(t *testing.T) {
 	st := newSimKernel()

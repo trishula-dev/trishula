@@ -1,6 +1,6 @@
 # lab/module-1 — the wire lab (TR-27a)
 
-The module-1 lab replays the §11.8 differential corpus. Spec §7.2 pins
+The module-1 lab replays the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) differential corpus. [Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) pins
 Module 1's teaching corpus to exactly that corpus (the
 [§7.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules)
 rule; the corpus record sits on

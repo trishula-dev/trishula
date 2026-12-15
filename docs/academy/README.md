@@ -23,7 +23,7 @@ gate and keeps the timing honest.
 The curriculum map
 ([spec §7.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#71-curriculum-map--what-each-layer-of-the-product-teaches))
 names five modules. Each row below links one landed module doc and its
-runnable lab. The module doc carries every §7.1 topic for its map entry,
+runnable lab. The module doc carries every [Spec §7.1 — Curriculum map — what each layer of the product teaches](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#71-curriculum-map--what-each-layer-of-the-product-teaches) topic for its map entry,
 and every rule example in it cites its wire anatomy.
 
 | Module | Map entry | Doc | Lab |
@@ -44,7 +44,7 @@ curriculum is at GA.
 - The nightly jobs run the five lab scripts
   ([lab-nightly.yml](../../.github/workflows/lab-nightly.yml)), and the
   DX1 timed gate above stays green.
-- The §7.3 lab set for Modules 2 and 5 landed with the modules
+- The [Spec §7.3 — Deliverables](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables) lab set for Modules 2 and 5 landed with the modules
   ([spec §7.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables)).
 
 The labs run only the shipped surfaces. Every module doc names its own
@@ -53,5 +53,5 @@ path ([§12.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#1
 the tracked HTTP/3 evaluation
 ([TR-29](https://github.com/trishula-dev/trishula/issues/29)) and the
 PQ posture ([Appendix A](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#appendix-a-roadmap-notes)),
-and the §14 abuse scenarios on their own phases. A GA claim never
+and the [Spec §14 — ML & Adaptive Detection](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#14-ml--adaptive-detection) abuse scenarios on their own phases. A GA claim never
 rides a pending surface.

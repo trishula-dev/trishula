@@ -12,7 +12,7 @@
 #     its fragment cut before the decide reads the query, so the SSTI
 #     #{1*1} leg stays unreachable by ANY query token (live probe: 200
 #     with the raw #, 403 with the %23 form).
-# Surface contract (spec §11.3 discipline: the view grows field-by-field):
+# Surface contract ([Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) discipline: the view grows field-by-field):
 # the CEL Request view carries Method/Path/Query/RateWindows/Auth ONLY —
 # no headers, no body. The pack therefore pins the query surface:
 #   - matching is literal byte-contains, case-sensitive: the CEL env
