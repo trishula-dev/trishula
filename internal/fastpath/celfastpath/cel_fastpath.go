@@ -3,7 +3,7 @@
 // stage into the committed bpf2go flow object (bpf/flow_tc.c's fp leg),
 // and Instantiate loads it through the verifier. The flow object carries
 // one program (the TC classifier) and no tail calls; the fp rows are the
-// compiled row truth the kernel evaluates, decision-free (§9.5).
+// compiled row truth the kernel evaluates, decision-free ([Spec §9.5 — Kernel-side rate accounting (feed §13)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13)).
 //
 // The template object is committed per architecture beside the shield
 // and route builds (bpf/flow_tc.c, the ingest plane's own source; the
