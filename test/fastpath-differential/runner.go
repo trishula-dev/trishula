@@ -182,7 +182,7 @@ type Frame struct {
 	Pad       int    `json:"pad"`
 }
 
-// View is the engine request view (the spec's §11.3 view seed scope).
+// View is the engine request view (the spec's [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) view seed scope).
 type View struct {
 	Method string `json:"method"`
 	Path   string `json:"path"`

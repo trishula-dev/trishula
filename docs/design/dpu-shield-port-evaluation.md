@@ -17,7 +17,7 @@
 > [§17.1 budgets](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) ·
 > [§20.3 open questions](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#203-open-questions)
 
-Status: tracked evaluation, per the §20.2 Phase 1+ lane. The record decides the port
+Status: tracked evaluation, per the [Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing) Phase 1+ lane. The record decides the port
 contract. It ships no code. It measures nothing. No hardware runs in this lane, so every
 hardware-gated row carries the PENDING status. The plan in section 9 prices each leg; the
 register in section 12 keeps each absent measurement on the record.
@@ -26,7 +26,7 @@ register in section 12 keeps each absent measurement on the record.
 
 Rule: the record states what the shield needs on a DPU-attached NIC, and nothing more.
 
-The shield is the kernel plane of §9.1: XDP enforcement programs, shared maps and a Go
+The shield is the kernel plane of [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle): XDP enforcement programs, shared maps and a Go
 loader. Offload-capable hardware carries its own Arm cores and its own Linux kernel at the
 NIC. The port question is a placement question. Three sub-questions decide it:
 
@@ -105,19 +105,19 @@ stay host-side.
 | Probe and verdict counters | host kernel, per-CPU | live beside the maps on the DPU | moves |
 | Expiry comparison | the enforcing kernel's clock | stays at the enforcing point; see section 6 | moves with the maps |
 | TC classifier and ring | engine-node veths | host plane; the ring stays the engine's feed | stays |
-| Engine: ladder, CRS, CEL, ML | userspace, host | full parsing freedom per §9.1; never kernel work | stays |
+| Engine: ladder, CRS, CEL, ML | userspace, host | full parsing freedom per [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle); never kernel work | stays |
 | Bundle compile: CRD to bundle to maps | userspace, host | compiles host-side; publishes through the transport | stays |
-| Ban algorithm (§13.3) | engine, host | decides; kernel counters are inputs only (§9.5) | stays |
-| Verdict authority | engine, host | the engine decides, both kernels enforce (§9.3) | stays |
+| Ban algorithm ([Spec §13.3 — The ban algorithm: ScoredWindowBan v1 (specified)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified)) | engine, host | decides; kernel counters are inputs only ([Spec §9.5 — Kernel-side rate accounting (feed §13)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13)) | stays |
+| Verdict authority | engine, host | the engine decides, both kernels enforce ([Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state)) | stays |
 | OTel drain and evidence | userspace, host | drains from the host; DPU events ride the transport | stays |
 | `MapPublisher` | in-process map writes | interface stays; the write path gains a transport and a DPU-side writer | splits |
 
 The transport carries enforcement state only: ban writes, lifts, verdict rebase. It never
-carries policy evaluation, policy bytes or detection work. The port re-uses the §9.3 map
+carries policy evaluation, policy bytes or detection work. The port re-uses the [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) map
 families; no new map family joins under this record (the TR-03 contract rule).
 
 One naming note. The lane speaks of offload; the contract decides placement. Offload of
-detection is out of scope by the §9.1 line; this record never proposes it.
+detection is out of scope by the [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) line; this record never proposes it.
 
 ## 5. The publish-path contract
 
@@ -203,12 +203,12 @@ Vendor supply mechanisms visible at run time log into the same block.
 | Leg | Question | Measure | Budget source | Status |
 | --- | --- | --- | --- | --- |
 | L1 | Load matrix at the DPU | verifier result per attach mode: native, generic, hw-mode flag | load log; no budget | PENDING |
-| L2 | Publish latency across the link | wall time from write to first enforcing drop; p50 and p99 | none yet; informs §17.1 | PENDING |
+| L2 | Publish latency across the link | wall time from write to first enforcing drop; p50 and p99 | none yet; informs [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) | PENDING |
 | L3 | Domain offset and drift | host `CLOCK_MONOTONIC` vs DPU `bpf_ktime_get_ns` curve | decides section 6 ABI | PENDING |
-| L4 | Ban-hit rate at DPU ingress | `XDP_DROP` rate and core load on the DPU; legit-traffic preservation | §17.1 budgets, restated per leg | PENDING |
+| L4 | Ban-hit rate at DPU ingress | `XDP_DROP` rate and core load on the DPU; legit-traffic preservation | [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) budgets, restated per leg | PENDING |
 | L5 | Tier placement | TR-80 tier literal per altitude with probe evidence counts | tier contract [TR-80](https://github.com/trishula-dev/trishula/issues/80) | PENDING |
-| L6 | Event drain across the link | ring drain rate versus the 16 MiB sizing; loss counter | §9.4 sizing | PENDING |
-| L7 | Map capacity on the DPU | 1M-entry map fill and eviction behavior under DPU memory | §9.3 sizing | PENDING |
+| L6 | Event drain across the link | ring drain rate versus the 16 MiB sizing; loss counter | [Spec §9.4 — Ring buffer sizing and backpressure](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#94-ring-buffer-sizing-and-backpressure) sizing | PENDING |
+| L7 | Map capacity on the DPU | 1M-entry map fill and eviction behavior under DPU memory | [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) sizing | PENDING |
 | L8 | Fail-open rows | measured pass behavior per section 8 outage row plus evidence records | ladder contract | PENDING |
 
 Each leg records into its own run artifact. The artifact names the hardware, the software
@@ -221,8 +221,8 @@ harness shape guides steady-state legs; the DPU legs reuse it where the plane al
 | Component | Decision | Record |
 | --- | --- | --- |
 | Enforcement placement | adopt — DPU-side kernel at ingress | section 4 |
-| Verdict authority | keep — host engine decides; two kernels enforce | section 4, §20.3.3 |
-| Detection altitude | keep — no detection moves down; never does | section 2, §9.1 |
+| Verdict authority | keep — host engine decides; two kernels enforce | section 4, [Spec §20.3 — Open questions](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#203-open-questions) |
+| Detection altitude | keep — no detection moves down; never does | section 2, [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) |
 | Publish path | contract fixed; transport choice pending hardware | section 5, L1 and L2 |
 | Clock rule | O1 adopted; ABI change gated on L3 | section 6 |
 | Tier vocabulary | keep — TR-80 literals carry | section 7 |
@@ -236,7 +236,7 @@ harness shape guides steady-state legs; the DPU legs reuse it where the plane al
 1. The first named-hardware run fills or refutes a plan leg.
 2. The L3 curve selects O2 or O3; the wire change files its own lane.
 3. A map-family change on the shield; the frozen TR-03 contract decides its own record.
-4. The §20.2 sibling lane (OpenShift and multi-arch builds) shares this environment
+4. The [Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing) sibling lane (OpenShift and multi-arch builds) shares this environment
    block on its own record.
 
 ## 12. The PENDING register

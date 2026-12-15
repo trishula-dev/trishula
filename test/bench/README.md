@@ -1,4 +1,4 @@
-# test/bench — the §17 benchmark harness (TR-24)
+# test/bench — the [Spec §17 — Performance Targets & Benchmark Plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan) benchmark harness (TR-24)
 
 This package is the in-repo part of the [spec §17.2 benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan).
 It encodes the [§17.1 budget table](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage)
@@ -7,15 +7,15 @@ gates the measurements.
 
 ## What the harness carries
 
-- The §17.1 budget table as typed rows: stage id, p99 bound, optional
+- The [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) budget table as typed rows: stage id, p99 bound, optional
   p50 bound, enforcer. The kernel-cache line encodes as its two stated
-  regimes. The end-to-end hop row carries the §21 M2 mark.
-- The §17.2 scenario inventory: all nine rows with a plane value and,
+  regimes. The end-to-end hop row carries the [Spec §21 — Success Metrics & Adoption Gates](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#21-success-metrics--adoption-gates) M2 mark.
+- The [Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) scenario inventory: all nine rows with a plane value and,
   where CI cannot run them, the absent runtime they wait on.
 - Request recipes for the driveable rows: deterministic bodies, a fixed
   peer scope, bounded iteration counts (seconds of CI time, total).
 - The nearest-rank p50/p99 estimator and the budget + regression gate.
-  The gate carries the §17.2 rule: a p99 regression over 10% from the
+  The gate carries the [Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) rule: a p99 regression over 10% from the
   recorded baseline fails.
 
 ## How to run
@@ -34,12 +34,12 @@ go test ./test/bench/ -bench . -run '^$'
 
 ## The driveable scenarios in CI
 
-- Inline idle (§17.2 row 2): clean GET through the CRS walk. Guard: no
+- Inline idle ([Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) row 2): clean GET through the CRS walk. Guard: no
   interruption, no phase-2 match.
-- Inline steady (§17.2 row 3): the 8KB full-CRS cell the M2 metric
+- Inline steady ([Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) row 3): the 8KB full-CRS cell the M2 metric
   binds, plus the two attack shapes. Guards: phase-2 matches present;
   p99 inside the M2 envelope.
-- Body-size ladder (§17.2 row 7): JSON at 1 KB, 8 KB, 64 KB plus the
+- Body-size ladder ([Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) row 7): JSON at 1 KB, 8 KB, 64 KB plus the
   two arg-dense urlencoded shapes.
 
 The guard pins the measured verdict set with margin rules: cells that
@@ -101,7 +101,7 @@ MEASURED ladder-form-dense-8k    n=  10 size=  8189 B p50= 46683.0 us p99=  4884
 
 ## What the run records
 
-The verdicts, against the §17.1 budget rows:
+The verdicts, against the [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) budget rows:
 
 | Cell | p50 | p99 | Budget row p99 | Verdict |
 | --- | --- | --- | --- | --- |
@@ -121,14 +121,14 @@ with the argument count, not the byte count: a 491-byte body with
 64 arguments read over 4x the 600 µs row in the probe runs. The p50
 bound of the M2 row stays open: the CI cells carry no direct-baseline
 (harness runs the reference evaluator alone; the e2e p50 needs the
-direct-to-pool baseline of §17.2 row 1 in the NGF lab).
+direct-to-pool baseline of [Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) row 1 in the NGF lab).
 
 ## What stays outside this harness
 
 - Rows 1, 4, 5, 9 wait on the NGF lab and the kernel plane (the
   inventory names the absent runtime per row). No CI stub fakes them.
 - Row 8 waits on the ML tier. Row 6 runs nightly on bare metal.
-- The §17.2 CI leg for the 10% regression rule: the gate logic ships
+- The [Spec §17.2 — Benchmark plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#172-benchmark-plan) CI leg for the 10% regression rule: the gate logic ships
   here and the guard proves it; the wired CI job with a recorded
   baseline and per-runner calibration is follow-up work.
 - The engine-side CI bound covers the CRS reference path. The S0 CEL

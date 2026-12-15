@@ -18,13 +18,13 @@ one of enforcement, not the enforcement; the fail-open ladder carries that contr
 
 The socket plane sits one altitude above the XDP shield. The TCP stack reassembles packets there.
 `strparser` delineates TLS records and application messages there. The plane observes plaintext,
-message-shaped traffic on legs where Trishula owns TLS termination (Model A, §9.7). The plane
-enforces header-class policies from the compiled bundle (§8.1). It never inspects a request body.
+message-shaped traffic on legs where Trishula owns TLS termination (Model A, [Spec §9.7 — Visibility contracts per mode](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode)). The plane
+enforces header-class policies from the compiled bundle ([Spec §8.1 — Design principles](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#81-design-principles)). It never inspects a request body.
 
 The design follows the parse–match–action synthesis of the source study. The control plane
 synthesizes per-policy programs from the `WAFPolicy` subset. The kernel runs the programs at the
-`SK_SKB` (ingress, egress) and `SK_MSG` (local) hooks. Verdict authority stays userspace (§9.3,
-§20.3.3): the kernel enforces recorded dispositions and compiled policy matches.
+`SK_SKB` (ingress, egress) and `SK_MSG` (local) hooks. Verdict authority stays userspace ([Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state),
+[Spec §20.3 — Open questions](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#203-open-questions)): the kernel enforces recorded dispositions and compiled policy matches.
 
 ## 2. Parse stage
 
@@ -45,7 +45,7 @@ byte. `H` carries header-class data only.
 
 Decision: **adopt** the parse mechanism of the source study. Delta: the DFA set synthesizes from
 the `WAFPolicy` subset header set, not from observed proxy configurations; the header-set input
-comes from the bundle compile (§8.1), so recompiles rebuild the DFAs.
+comes from the bundle compile ([Spec §8.1 — Design principles](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#81-design-principles)), so recompiles rebuild the DFAs.
 
 ## 3. Match stage
 
@@ -55,7 +55,7 @@ The match stage selects the policy for each message. The stage compares the fiel
 the match criteria of the compiled policies. The comparison list runs as compiled `if` chains. The
 control plane orders the chains from the compile: `WAFPolicy` rule priority and endpoint scope set
 the order. The stage selects between a policy action sequence and a slow-path route. It stops the
-decision-free principle of §9.1 no more than the XDP ACL does: the policy compiles from CRDs at
+decision-free principle of [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) no more than the XDP ACL does: the policy compiles from CRDs at
 userspace; the kernel enforces the compiled artifact.
 
 The source study matches with basic string comparison and names no regex support at v1. This
@@ -96,9 +96,9 @@ policy action. The `hash` template exists but stays gate-locked (JWT HS256, ring
 
 ## 5. XDP↔socket shared-map schema
 
-Rule: the socket plane reads the §9.3 maps. It writes nothing to them.
+Rule: the socket plane reads the [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) maps. It writes nothing to them.
 
-| Map (§9.3) | Producer → consumer | Socket-plane role |
+| Map ([Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state)) | Producer → consumer | Socket-plane role |
 | --- | --- | --- |
 | `verdict_cache` | engine → shield | read: cached allow/block disposition per flow key |
 | `ban_table` | ban engine → shield | read: ban hit carries expiry + reason code |
@@ -113,7 +113,7 @@ house convention: 200-byte aligned structs, network-order `be16` ports, BTF-veri
 The XDP contract (TR-03) owns those layouts; this design reuses them and adds no map family.
 
 Decision: **adapt**. The source study keeps get/set state in its own maps. This design binds get
-and set to the existing §9.3 maps, so the two planes enforce one verdict authority (TR-03). New
+and set to the existing [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) maps, so the two planes enforce one verdict authority (TR-03). New
 map families need their own record.
 
 ## 6. Control plane: connection-pool ownership
@@ -140,7 +140,7 @@ Rule: Model A only. The plane reads plaintext on legs where Trishula owns termin
 
 The control plane performs the handshake and holds the session keys. It hands the crypto state to
 the kernel (`TLS_TX`/`TLS_RX` ULP). `strparser` then delineates records, decrypts, and hands
-plaintext messages to the plane. The price is kernel-resident session keys; the §9.7 record owns
+plaintext messages to the plane. The price is kernel-resident session keys; the [Spec §9.7 — Visibility contracts per mode](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode) record owns
 the threat model, blast radius and rotation obligations.
 
 Where termination is external to Trishula (the default gateway leg), the plane sees ciphertext
@@ -148,7 +148,7 @@ and metadata only (Model B). Header and body policies stay unavailable there; en
 connection- and fingerprint-level verdicts. The plane never extracts keys from application memory.
 
 Decision: **adopt** with scope. The mechanism applies on the secondary mode and pod-mTLS legs
-(§9.7 Model A). The gateway leg keeps Model B semantics.
+([Spec §9.7 — Visibility contracts per mode](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode) Model A). The gateway leg keeps Model B semantics.
 
 ## 8. Verifier envelope for synthesized programs
 
@@ -183,7 +183,7 @@ separate and incomplete. The options:
 | Adopt a thin out-of-tree module | supply chain: module build per kernel version, signing, verifier-CI drift, security review | **reject** at this stage |
 | Wait for upstream kfunc coverage | re-open the census (part 3) when coverage lands | **recorded trigger** |
 
-The census record (part 3) sizes the blocked classes: JWT HS256 sits inside the §9.9 subset and
+The census record (part 3) sizes the blocked classes: JWT HS256 sits inside the [Spec §9.9 — Socket-plane L7 fast path (a tracked evaluation; no runtime commitment)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#99-socket-plane-l7-fast-path-a-tracked-evaluation-no-runtime-commitment) subset and
 stays slow-path-bound until hash coverage exists. The TR-40 compiler spike inherits this gate and
 re-reads it when the target kernel moves.
 
@@ -198,9 +198,9 @@ Decision: **reject** the kernel module for the tracked evaluation. Re-evaluation
 | Header vector `H` | Fixed slots, pointer + range metadata | adopt | Body bytes never enter `H` |
 | Match stage | Compiled `if` chains over `H` | adapt | Order = bundle rule priority |
 | Action library | 8 restricted primitives, drop/forward termination | adopt | No en-/decrypt template; hash gate-locked |
-| Shared state | get/set over own maps | adapt | get/set binds to the §9.3 maps (TR-03) |
+| Shared state | get/set over own maps | adapt | get/set binds to the [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) maps (TR-03) |
 | Connection pool | Lazy fill, `SOCK_OPS` tracking | adopt | Control plane in the Go shield |
-| kTLS handoff | Control plane owns handshake + keys | adopt | Model A legs only (§9.7) |
+| kTLS handoff | Control plane owns handshake + keys | adopt | Model A legs only ([Spec §9.7 — Visibility contracts per mode](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode)) |
 | Verifier envelope | Template-proven synthesis | adapt | Per-bundle CI load proof |
 | Kernel module | 172-line out-of-tree hash/encode module | reject | Skip gated classes; upstream trigger recorded |
 

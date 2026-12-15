@@ -8,7 +8,7 @@ The pedagogy rules live in
 The deliverable set lives in
 [spec §7.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables).
 
-Spec §7.2 fixes one pedagogy rule for this page: every rule example
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) fixes one pedagogy rule for this page: every rule example
 cites its wire anatomy. Wire anatomy is the record of the bytes a
 surface reads. For Module 2 that record is the ClientHello. Each
 lesson names the exact fields it reads.
@@ -111,7 +111,7 @@ fragment until a hop attaches a summary. The slice boundaries live in
 the package doc: no TLS parsing happens inside the botdef package.
 Never a fabricated verdict: the detector stays silent without input.
 The engine-TLS mode would compute the summary at the engine hop. v1
-does not ship it (§6.3).
+does not ship it ([Spec §6.3 — Non-goals (the standing boundary)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#63-non-goals-the-standing-boundary)).
 
 ## Lesson 5 — QUIC: the UDP move, and the 0-RTT risk
 
@@ -139,11 +139,11 @@ classifier walks TCP only at v0
 
 | Rule | Expression | Wire anatomy | State |
 |---|---|---|---|
-| the planned JA4 CEL field | `request.tls.ja4 == "t13d1516h2_..."` | the ClientHello bytes the summary mirrors | PENDING — the §11.3 view carries method, path, query, rate windows |
+| the planned JA4 CEL field | `request.tls.ja4 == "t13d1516h2_..."` | the ClientHello bytes the summary mirrors | PENDING — the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) view carries method, path, query, rate windows |
 | the JA4 detector fragment (S5) | no CEL — a Go verdict with confidence plus evidence | the summary struct fields | shipped; the input waits on the extract |
 | the ALPN-driven h2 classification | no rule — parser classification | the ALPN offer, and the reconstructed h2 head (Module 1, lesson 4) | shipped at the engine hop |
 
-The §11.3 view wall carries live evidence. The DX1 broken-policy
+The [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) view wall carries live evidence. The DX1 broken-policy
 fixture asks for a body field, and the compile gate rejects it with
 `no such key: body`
 ([`dx1-broken-pack.yaml`](../../deployment/dx1/manifests/dx1-broken-pack.yaml)).

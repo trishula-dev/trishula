@@ -42,7 +42,7 @@ Classification rule, applied uniformly:
   `SERVER_NAME`/`SERVER_PORT`, `IP`, `TX`, `MATCHED_VAR*`, `TIME_*`, `GLOBAL`, `RESOURCE`.
 - Non-visible targets: `ARGS*` (body-inclusive union), `ARGS_POST*`, `ARGS_JSON`, `XML`,
   `MULTIPART`, `REQUEST_BODY`, `FILES*`, and every `RESPONSE_*` variable. The kernel plane sees
-  reassembled, terminated message headers only; body and response bytes never reach it (§9.9).
+  reassembled, terminated message headers only; body and response bytes never reach it ([Spec §9.9 — Socket-plane L7 fast path (a tracked evaluation; no runtime commitment)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#99-socket-plane-l7-fast-path-a-tracked-evaluation-no-runtime-commitment)).
 - Transaction with `skipAfter`: a family-scope gate (control flow), outside the policy census.
 - Family 901 (`INITIALIZATION`): setup bookkeeping, outside the policy census.
 - Operator classes per transaction (one regex member makes the whole transaction regex-class):
@@ -112,7 +112,7 @@ carry no fraction numbers.
 | --- | --- | --- |
 | 920 Protocol enforcement | request line + headers; regex + numeric operators | mostly userspace; small header-presence band expressible |
 | 911 Method enforcement | `REQUEST_METHOD` against a method list | expressible (method compare) |
-| 912 DoS protection | request counting per source | adapt through the §13 rate/ban plane (§9.5 counters + ban table), not through message templates |
+| 912 DoS protection | request counting per source | adapt through the [Spec §13 — Rate Limiting, DoS Response & Temporary Bans](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#13-rate-limiting-dos-response--temporary-bans) rate/ban plane ([Spec §9.5 — Kernel-side rate accounting (feed §13)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13) counters + ban table), not through message templates |
 | 922 Multipart attack | multipart body structure | userspace (body target) |
 | 932 RCE | command-injection regex over args and bodies | userspace |
 | 933 PHP | PHP-injection regex over args and bodies | userspace |
@@ -128,7 +128,7 @@ carry no fraction numbers.
 | 1 | `request.method == "POST"` (TR02-001) | string equality on a header-set field | compare | expressible |
 | 2 | `path.matches("/v1/chat/*")` (TR02-001, DX-LAB-001) | path glob | bounded-scan match (prefix/suffix segments at compile time) | adapt |
 | 3 | `request.query.contains("UNION")` (DX-LAB-001) | substring over query | bounded-scan match | adapt |
-| 4 | `request.rate_windows["5m"].requests > 40` (TR02-001) | map read + numeric threshold | get over the §9.3 `rate_windows` maps + compare | expressible |
+| 4 | `request.rate_windows["5m"].requests > 40` (TR02-001) | map read + numeric threshold | get over the [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) `rate_windows` maps + compare | expressible |
 | 5 | `size(request.body.messages) > 128` (dx1-broken-pack fixture) | body view | none; the compile gate rejects it today | out of scope (body inspection) |
 | 6 | `undeclared_top_level == "x"` (BAD-001 fixture) | name outside the declared env | none; the CEL checker fails the compile | negative fixture (not a policy surface) |
 
@@ -138,18 +138,18 @@ altitude, as the compile-gate fixture already proves. Excluding the body constru
 fraction is 2 of 4 (50%) at the v1 library and 4 of 4 with the extension. Marked: ESTIMATE on the
 declared environment of `internal/engine/cel/rule.go` at the tracked state of this repo.
 
-## 5. Reading into the verdicts (feeds §20.3 Q7)
+## 5. Reading into the verdicts (feeds [Spec §20.3 — Open questions](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#203-open-questions) Q7)
 
 | Component | Verdict | Feeds Q7 because |
 | --- | --- | --- |
 | Template synthesis (parse-match-action) | adopt — the mechanism class | the offloadable set is the header-class policy classes, sized here and in part 3 of the parent brief |
 | Kernel CRS evaluation | reject | 95.5% of CRS policy rules on this corpus are regex/semantic/body work; the kernel adds no enforcement there |
 | Socket plane as CRS front-filter (phrase/byte band only) | adapt — optional later extension | the 4.5% band moves in only with a new primitive; treat as a follow-up, not a scope item |
-| CEL as the fast-path policy source | adapt | 40-80% of the live vocabulary compiles to the library; the CEL env view (§11.3) already names the same fields the kernel parses |
+| CEL as the fast-path policy source | adapt | 40-80% of the live vocabulary compiles to the library; the CEL env view ([Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl)) already names the same fields the kernel parses |
 | Borrow the Envoy-config 89% number | reject — never restate it for CRS or CEL | the 89% measures routing/authz policies of service meshes, a different corpus |
 
 The two corpora give one consistent picture: the socket plane earns its altitude on header-class
 policy classes (JWT HS256 once hash coverage lands, RBAC allowlists, route marking, telemetry,
 header mutation) and on the CEL vocabulary that names the same fields. The CRS detection mainline
-stays at the engine, exactly as §9.9 states: the fast path is an enforcement layer for
+stays at the engine, exactly as [Spec §9.9 — Socket-plane L7 fast path (a tracked evaluation; no runtime commitment)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#99-socket-plane-l7-fast-path-a-tracked-evaluation-no-runtime-commitment) states: the fast path is an enforcement layer for
 header-class policies, not a kernel WAF.

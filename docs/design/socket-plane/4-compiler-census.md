@@ -238,7 +238,7 @@ nightly, workflow_dispatch) runs the tagged e2e (`route_e2e`, `ROUTE_E2E_REQUIRE
 under root. A skip never reads green, and an oversized or malformed route list fails the
 compile with the offending cell named.
 
-### 9.5 The bench rows — the §4.5 protocol obligation
+### 9.5 The bench rows — the [§4.5](https://github.com/trishula-dev/trishula/blob/main/docs/design/socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr) protocol obligation
 
 The assembly note's [§4.5](../socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr)
 comparison protocol owns every wall. This record claims no wall. The rows below read
@@ -247,8 +247,8 @@ capability claim stays out: tracked evaluation, not a v1 commitment.
 
 | Cell | Budget | Recorded wall | Verdict |
 | --- | --- | --- | --- |
-| Route-mark TC program, per message | the §17.1 TC cell | PENDING | PENDING |
-| T2/T3 forward share with the route class | §4.5 rule 4 | PENDING | PENDING |
+| Route-mark TC program, per message | the [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage) TC cell | PENDING | PENDING |
+| T2/T3 forward share with the route class | [§4.5](https://github.com/trishula-dev/trishula/blob/main/docs/design/socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr) rule 4 | PENDING | PENDING |
 
 No measured figure exists for either cell. The one measured number this section carries is
 the template's LoC bound above.
@@ -261,7 +261,7 @@ the template's LoC bound above.
 it adds the shadow harness, the match criterion, the mismatch budget and the kernel-gate
 posture, and section 11 adds the slow-path limitation list.
 
-Spec refs: [§9.9] · [§17.1 budget](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan)
+Spec refs: [§9.9] · [§17.1 budget](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage)
 
 Status: the record ships a kernel-free shadow harness with a kernel-gated leg. No enforcement
 claim and no wall ride the record. The [§9.9] contract holds across the section: tracked
@@ -392,7 +392,7 @@ Two boundary rows, recorded honestly:
    mark legs stay userspace pins. A kernel mark read rides a later attach surface, not this
    record.
 
-### 10.7 The §4.5 wall rows
+### 10.7 The [§4.5](https://github.com/trishula-dev/trishula/blob/main/docs/design/socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr) wall rows
 
 Rule: this record records no wall. The section 9.5 rows stay PENDING; the comparison protocol
 ([§4.5](../socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr)) owns both
@@ -408,7 +408,7 @@ real runs only.
 | Mismatch budget with the recorded plane-split ceiling | adopt | 10.5 |
 | Kernel leg through test runs, no attach | adopt | 10.6 |
 | Mark unscoring on the test-run surface | adopt (boundary) | 10.6 |
-| Walls for the §4.5 cells | deferred | 10.7 |
+| Walls for the [§4.5](https://github.com/trishula-dev/trishula/blob/main/docs/design/socket-plane-fast-path.md#45-the-comparison-protocol-for-the-tr-40-pr) cells | deferred | 10.7 |
 
 ## 11. The slow-path limitation list (TR-40d)
 
