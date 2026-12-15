@@ -81,7 +81,7 @@ kernel for nothing else.
 | Item | Statement |
 | --- | --- |
 | Input | the ordered Initial datagrams of one QUIC connection, from a UDP capture feed |
-| Feed owner | the §12 capture slice; the posture row names it the absent piece |
+| Feed owner | the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) capture slice; the posture row names it the absent piece |
 | Output | the ClientHelloSummary with transport 'q', the JA4 token, the pqc KEX record |
 | Verdict path | detector evidence only; it feeds the merge policy of [§12.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#122-verdict-integration), never an identity claim |
 
@@ -115,7 +115,7 @@ state of the same row:
 
 | Probe | What it measures | Harness | Status |
 | --- | --- | --- | --- |
-| P2b | the decoded ClientHello shadow: the summary fields, the JA4 token and the KEX record off live Initial datagrams | none — needs the UDP capture feed | PENDING — no UDP capture feed; the §12 capture slice owns it |
+| P2b | the decoded ClientHello shadow: the summary fields, the JA4 token and the KEX record off live Initial datagrams | none — needs the UDP capture feed | PENDING — no UDP capture feed; the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) capture slice owns it |
 
 The status stays PENDING. A recorded run on a feed flips it, by PR, with the
 run receipt. The earlier row statement in the posture record stays as filed.
@@ -125,7 +125,7 @@ run receipt. The earlier row statement in the posture record stays as filed.
 | # | Non-claim | Anchors |
 | --- | --- | --- |
 | NC1 | The record ships no code, no harness and no run. Probe P2b stays PENDING. | Status; [§12.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#122-verdict-integration) |
-| NC2 | The kernel gets no new hook, no crypto and no QUIC grammar. The §9.1 altitude holds. | [§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle); [§9.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory) |
+| NC2 | The kernel gets no new hook, no crypto and no QUIC grammar. The [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) altitude holds. | [§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle); [§9.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory) |
 | NC3 | The shadow adds no ban identity. The fingerprint group is client-stated and spoofable. | [§12.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#123-honest-limits); the spec's [329] row; [§13.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) |
 | NC4 | The read adds no PQ data-plane or PQ signature claim. | [Appendix A](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#appendix-a-roadmap-notes) |
 | NC5 | The cipher/KEX shift finding stays corpus-pinned, not spec-rewritten: the same stack's KEX flip leaves the JA4 token unchanged; the group list and the share size shift instead. | the go-client pair rows |

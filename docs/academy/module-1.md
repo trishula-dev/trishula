@@ -8,7 +8,7 @@ The pedagogy rules live in
 The deliverable set lives in
 [spec §7.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables).
 
-Spec §7.2 fixes one pedagogy rule for this page: every rule example
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) fixes one pedagogy rule for this page: every rule example
 cites its wire anatomy. Wire anatomy is the record of the request bytes
 one rule reads. Lesson 6 carries that record for each example.
 
@@ -22,7 +22,7 @@ one rule reads. Lesson 6 carries that record for each example.
 | 4 | HTTP/2 | frames, stream ids, HPACK, multiplexing |
 | 5 | Smuggling | the CL/TE conflict, one request read as two |
 | 6 | Rule anatomy | view fields mapped to wire bytes |
-| 7 | The lab | the §11.8 corpus replay with verdict evidence |
+| 7 | The lab | the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) corpus replay with verdict evidence |
 
 ## Lesson 1 — framing: the request line, the header block, the body
 
@@ -154,13 +154,13 @@ the view slice that reads bodies.
 
 ## Lesson 6 — rule examples and their wire anatomy
 
-The §7.2 rule in action. Each row names the bytes the rule reads.
+The [Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) rule in action. Each row names the bytes the rule reads.
 
 | Rule | Expression | Wire anatomy |
 |---|---|---|
 | `DX-LAB-001` — the enforced DX1 lab rule ([`deployment/dx1/manifests/dx1-rulepack-sqli.yaml`](../../deployment/dx1/manifests/dx1-rulepack-sqli.yaml)) | `request.method == "POST" && path.matches("/v1/chat/*") && request.query.contains("UNION")` | the request line: the method token, the target, and the query part of the target (the bytes after `?`) |
 | `TR02-001` — the shipped seed rule ([`rules/cel/seed.yaml`](../../rules/cel/seed.yaml), action `log`) | `request.method == "POST" && path.matches("/v1/chat/*") && request.rate_windows["5m"].requests > 40` | the request line again, plus the per-source request counters behind `request.rate_windows` ([§9.5](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13)) |
-| the §11.3 spec example | `request.body.?json.messages.size() > 128` | the message body; the lesson-2 framing rule decides where that body ends |
+| the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) spec example | `request.body.?json.messages.size() > 128` | the message body; the lesson-2 framing rule decides where that body ends |
 
 Three surfaces run these rules today:
 
@@ -173,14 +173,13 @@ Three surfaces run these rules today:
   blocked request returns 403 with `X-Trishula-Rule: DX-LAB-001`
   (see [`lab/dx1/README.md`](../../lab/dx1/README.md)).
 
-## Lesson 7 — the lab: replay the §11.8 differential corpus
+## Lesson 7 — the lab: replay the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) differential corpus
 
-Spec §7.2 pins Module 1's teaching corpus to the §11.8 differential
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) pins Module 1's teaching corpus to the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) differential
 corpus. The corpus lives in
 [`test/crs-differential/corpus/`](../../test/crs-differential/corpus/):
 20 recorded requests in go-ftw shape, each with an expected rule-id
-set. The [
-§11.8](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate)
+set. The [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate)
 gate scores verdict-level parity on the same corpus: block/log/pass,
 matched rule ids, and the score ladder.
 
@@ -206,7 +205,7 @@ names the adversarial corpora as shared teaching sets).
 
 ## The product is the textbook
 
-Spec §7.2 names the product's teaching mechanism: the verdict trace
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) names the product's teaching mechanism: the verdict trace
 carries the module link, so a developer reads the lesson at incident
 time (the DX5 deliverable in
 [§7.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables)).

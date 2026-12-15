@@ -1,4 +1,4 @@
-# TR-35b (issue #168, spec section 21 M7): the zero-residue gate after a
+# TR-35b (issue #168, [Spec §21 — Success Metrics & Adoption Gates](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#21-success-metrics--adoption-gates) M7): the zero-residue gate after a
 # live teardown. The job loads the shield on the runner kernel: the XDP
 # leg on a bpf_link, the TC leg (2 filters, 1 pin). It runs the full
 # uninstall, then the census sweep asserts zero objects. Residue fails

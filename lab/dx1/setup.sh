@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TR-06 (issue #6, spec v4 section 10.3) — DX1 lab setup.
+# TR-06 (issue #6, [Spec §10.3 — The reference walkthrough (the lab every claim is proven in)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#103-the-reference-walkthrough-the-lab-every-claim-is-proven-in)) — DX1 lab setup.
 #
 # Provisions, idempotently, on the local Docker provider (kind or
 # OrbStack-provided Kubernetes):
