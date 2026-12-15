@@ -49,7 +49,7 @@ The posture rests on 7 wire facts. Each fact comes from the repo, not from an as
 | F1 | h3/QUIC ingress is terminator territory. The terminator and its QUIC stack own the wire grammar. No engine surface reads that wire. | [TR-44](protocol-conformance-verdict.md) verdict row 7; [Appendix A](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#appendix-a-roadmap-notes) |
 | F2 | The engine reads the gateway's upstream legs only: h1 heads, or h2c frames. The engine holds no h3 request view at any plane. | [§8.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#83-request-lifecycle); [TR-44](protocol-conformance-verdict.md) fact F1 |
 | F3 | XDP flood defense holds its L3/L4 altitude. The hook inventory carries SYN/UDP flood tarpits and LPM ACL. QUIC traffic meets these classes as UDP, never as requests. | [§9.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory), the XDP row |
-| F4 | The kernel stays decision-free ([§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle)). The §9.6 advisory window serves plaintext TCP legs. h3 reaches the kernel as UDP datagrams, never as requests. | [§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle); [§9.7](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode); [TR-44](protocol-conformance-verdict.md) fact F3 |
+| F4 | The kernel stays decision-free ([§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle)). The [Spec §9.6 — Plaintext fast path in kernel (bounded, honest)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#96-plaintext-fast-path-in-kernel-bounded-honest) advisory window serves plaintext TCP legs. h3 reaches the kernel as UDP datagrams, never as requests. | [§9.1](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle); [§9.7](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode); [TR-44](protocol-conformance-verdict.md) fact F3 |
 | F5 | The TC flow classifier parses TCP only at v0. A non-TCP IP protocol value returns before any event. QUIC flows carry no flow view at v0. | `bpf/flow_tc.c`, the bounded-walk guard |
 | F6 | The socket plane hooks TCP sockets only (`SK_SKB`, `SK_MSG`). kTLS and `strparser` are TCP material. HTTP/3 stays a non-goal at that plane. | [TR-39d](socket-plane-fast-path.md), section 3.2; [§9.9](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#99-socket-plane-l7-fast-path-a-tracked-evaluation-no-runtime-commitment) |
 | F7 | The bot plane carries the QUIC transport code in its JA4 grammar. The golden-vector tests derive the `q` variant. The derivation reads a summary, not a live packet. | `internal/engine/botdef/ja4.go`; the module-2 lab |
@@ -82,9 +82,9 @@ pins. The sparse coverage is itself the posture statement.
 | 1 | client → gateway, transport | kernel XDP, L3/L4 | UDP flood tarpits and LPM ACL; no request view | F3 |
 | 2 | client → gateway, termination | gateway terminator | terminator territory; no repo test pins it | F1, F2 |
 | 3 | client → gateway, flow telemetry | kernel TC | TCP-only walk; QUIC flows emit no event | F5 |
-| 4 | gateway → engine, upstream | engine parse layers | h1/h2c legs carry view parity; the engine never sees h3 | F2, fact 3 of §2.1 |
+| 4 | gateway → engine, upstream | engine parse layers | h1/h2c legs carry view parity; the engine never sees h3 | F2, fact 3 of [§2.1 — The terminator leg](#21-the-terminator-leg) |
 | 5 | gateway → engine, fast path | socket plane | TCP-only; h3 is a non-goal at the tracked evaluation | F6 |
-| 6 | client → ban path, identity | bot plane + §13.3 | transport code `q` derives over a summary; the ban keys read one source per key | F7; [§13.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) |
+| 6 | client → ban path, identity | bot plane + [Spec §13.3 — The ban algorithm: ScoredWindowBan v1 (specified)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) | transport code `q` derives over a summary; the ban keys read one source per key | F7; [§13.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) |
 
 ## 3. The engine-side non-claims
 
@@ -117,11 +117,11 @@ absent piece.
 | --- | --- | --- | --- | --- |
 | P1 | UDP flood posture over QUIC ingress | the XDP tarpit/ACL classes hold under QUIC loads, at L3/L4 scope | the kernel evidence gate, on the Linux VM | PENDING — no QUIC-load leg on the VM path |
 | P2a | QUIC transport fingerprint derivation | the `q` variant derives under the pinned JA4 grammar | `go test ./internal/engine/botdef/` | live — recorded on the PR that files this record |
-| P2b | live QUIC Initial fingerprint read | fingerprint bytes off the wire, with the spoofability caveats | none in the tree | PENDING — no UDP capture feed; the §12 capture slice owns it |
+| P2b | live QUIC Initial fingerprint read | fingerprint bytes off the wire, with the spoofability caveats | none in the tree | PENDING — no UDP capture feed; the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) capture slice owns it |
 | P3 | h3 grammar corpus rows | [RFC 9114](https://www.rfc-editor.org/rfc/rfc9114)/[RFC 9204](https://www.rfc-editor.org/rfc/rfc9204) MUST shapes with pinned verdict cells | none | PENDING — no h3 analysis surface; TR-44 row 7 owns the placement |
 | P4 | offline h3spec probe at the terminator | advisory conformance signal on the lab leg only | none | PENDING — no QUIC-ingress topology |
 | P5 | 0-RTT early-data posture | the replay exposure on the client hop; the engine's reachable surface | none | PENDING — terminator territory; no harness |
-| P6 | flow telemetry for UDP/QUIC | the UDP slice of the TC flow classifier | none — the TCP-only guard stands at v0 | PENDING — the §12 UDP slice owns it |
+| P6 | flow telemetry for UDP/QUIC | the UDP slice of the TC flow classifier | none — the TCP-only guard stands at v0 | PENDING — the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) UDP slice owns it |
 | P7 | ban identity under QUIC connection migration | source-key stability while a live stream re-addresses | none | PENDING — no QUIC-load leg |
 | P8 | view parity behind an h3 terminator | the same-view rows hold when the terminator speaks h1/h2c upstream | `go test ./test/gateway-conformance/` | live for the h1/h2c legs; PENDING for the h3 hop |
 
@@ -172,8 +172,8 @@ row. A failed probe files a finding, not a pass.
 | Deferred piece | Reopen gate | Feeds |
 | --- | --- | --- |
 | the QUIC-ingress lab leg (P1, P4, P5, P7, the h3 hop of P8) | the h3-listener lab leg of section 5, step 2 | the probe map |
-| the live QUIC fingerprint read (P2b) | a UDP capture feed; the §12 capture slice | probe P2b |
-| the UDP flow slice (P6) | the §12 UDP slice in `bpf/flow_tc.c` | probe P6 |
+| the live QUIC fingerprint read (P2b) | a UDP capture feed; the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) capture slice | probe P2b |
+| the UDP flow slice (P6) | the [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation) UDP slice in `bpf/flow_tc.c` | probe P6 |
 | the grammar corpus rows (P3) | the Phase 2 h3 analysis surface | probe P3 |
 | the socket-plane re-read | a kernel reassembly surface for QUIC at socket altitude | section 5, step 5 |
 

@@ -1,4 +1,4 @@
-# TR-33 (issue #33, spec section 20.2 Phase 1+): the multi-arch build lane.
+# TR-33 (issue #33, [Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing) Phase 1+): the multi-arch build lane.
 #
 # The issue moves the OpenShift and multi-arch builds into an evaluation and
 # build lane. This workflow is the build statement in CI: it cross-compiles

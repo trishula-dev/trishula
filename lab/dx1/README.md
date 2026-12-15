@@ -51,7 +51,7 @@ Curls the NodePort with hop-by-hop headers:
 Hop headers in the verify output map 1:1 to the hops in the topology
 diagram above; the engine hop's `X-Trishula-Hop` marker and the echo pod's
 JSON body are the acceptance evidence for the [DX1 issue](https://github.com/trishula-dev/trishula/issues/6)
-(request through NGF reaches the engine → demo pod and returns; the §10.2
+(request through NGF reaches the engine → demo pod and returns; the [Spec §10.2 — The contract: Trishula as a Gateway API citizen](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#102-the-contract-trishula-as-a-gateway-api-citizen)
 variant-A diagram reproduced live).
 
 ## TR-198 — the S3 claims gate (the request.auth vocabulary)
@@ -118,14 +118,14 @@ provider):
 the script applies `deployment/dx1/manifests/dx1-wafpolicy-broken.yaml`, whose rule set
 resolves to the committed uncompilable fixture
 `deployment/dx1/manifests/dx1-broken-pack.yaml` (`size(request.body.messages) > 128` —
-no body view in the §11.3 structured request yet, so the operator's
+no body view in the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) structured request yet, so the operator's
 compile gate rejects it: `no such key: body`). The operator logs
 `COMPILE FAILED dx1/broken-rule-gate … (no bundle published — fail closed)`,
 publishes **no** bundle, and the engine keeps the previously loaded bundle:
 the SQLi probe stays blocked, the benign request still passes — the traffic
 shape is exactly what it was, and both pods stay Ready. A broken policy
 never widens enforcement and never takes the route down; it only ever
-fails to exist (§8, §2.3).
+fails to exist ([Spec §8 — Architecture](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#8-architecture), [Spec §2.3 — D3 — Detection depth: more than negative signatures](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#23-d3--detection-depth-more-than-negative-signatures)).
 
 Idempotent: re-run the script any time — it rebuilds/redeploys the operator,
 re-applies the rule-pack configmaps, resets to a clean policy slate, and
@@ -141,7 +141,7 @@ bash lab/dx1/dx1-gate.sh
 One command from a repo checkout. The gate builds the linux engine and
 operator binaries from the tree when missing, brings the lab up, times
 the apply→effect leg and runs the hop evidence. The gate asserts the DX1
-charter (§5 DX1) and the M3 gate
+charter ([Spec §5 — Developer Experience Charter](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#5-developer-experience-charter) DX1) and the M3 gate
 ([§21 M3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#21-success-metrics--adoption-gates)):
 **clone → first enforced rule ≤ 15 min.**
 

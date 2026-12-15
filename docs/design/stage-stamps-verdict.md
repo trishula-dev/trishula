@@ -9,11 +9,7 @@
 > TR-40a census ([4-compiler-census.md](socket-plane/4-compiler-census.md)). Implementation slices
 > file after this record. This lane merges no code.
 >
-> **Spec refs:** [§15 OpenTelemetry observability] · [§15.1 the three signals] · [§15.2 the verdict
-> record] · [§2.3 D3 — detection depth] · [§2.5 D5 — honesty] · [§8.2 component map] · [§8.3 request
-> lifecycle] · [§9.2 hook inventory] · [§9.3 maps and state] · [§9.4 ring sizing] · [§9.6 kernel fast
-> path] · [§13.5 observability of bans] · [§15.3 kernel-plane counters] · [§15.4 dashboards &
-> redaction] · [§17 performance targets]
+> **Spec refs:** [Spec §15 — OpenTelemetry Observability](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#15-opentelemetry-observability) · [Spec §15.1 — The three signals, as contracts](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#151-the-three-signals-as-contracts) · [Spec §15.2 — The verdict record (log-body schema, versioned)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#152-the-verdict-record-log-body-schema-versioned) · [Spec §2.3 — D3 — Detection depth: more than negative signatures](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#23-d3--detection-depth-more-than-negative-signatures) · [Spec §2.5 — D5 — Honesty as a mechanism: shadow-first and differential parity](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#25-d5--honesty-as-a-mechanism-shadow-first-and-differential-parity) · [Spec §8.2 — Component map](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#82-component-map) · [Spec §8.3 — Request lifecycle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#83-request-lifecycle) · [Spec §9.2 — Hook inventory](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory) · [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) · [Spec §9.4 — Ring buffer sizing and backpressure](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#94-ring-buffer-sizing-and-backpressure) · [Spec §9.6 — Plaintext fast path in kernel (bounded, honest)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#96-plaintext-fast-path-in-kernel-bounded-honest) · [Spec §13.5 — Observability of bans (first-class)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#135-observability-of-bans-first-class) · [Spec §15.3 — Kernel-plane counters (shield)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#153-kernel-plane-counters-shield) · [Spec §15.4 — Dashboards & redaction](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#154-dashboards--redaction) · [Spec §17 — Performance Targets & Benchmark Plan](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan)
 
 [§15]: https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#15-opentelemetry-observability
 [§15.1]: https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#151-the-three-signals-as-contracts
@@ -205,7 +201,7 @@ vocabulary names dispositions and never reports `enforced`.
 
 Decision: extend `trishula.verdict.v1`. No v2 bump.
 Superseded 2026-11-11: `trishula.verdict` bumps to v2 for the libinjection
-fingerprint fields (TR-205 leaf 2, issue #290). The §15.2 record schema
+fingerprint fields (TR-205 leaf 2, issue #290). The [Spec §15.2 — The verdict record (log-body schema, versioned)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#152-the-verdict-record-log-body-schema-versioned) record schema
 carries the v2 field rows.
 
 - The extension: one optional root object `"shield": {"stages": <int>}`. The integer carries
@@ -224,7 +220,7 @@ carries the v2 field rows.
 - Why no v2 bump: an additive optional field keeps pinned readers valid ([§15.4] pins backends
   explicitly). A backend pin gains one line. A v2 bump costs a migration for one optional
   object.
-- The ladder rows keep the v1 row shape `{stage, matched, us}`. The row tokens are the §3.4
+- The ladder rows keep the v1 row shape `{stage, matched, us}`. The row tokens are the [§3.4](#34-the-engine-plane)
   names. The landed [§15.2] example tokens (`matcher`, `crs`, `bot`, `rate`) pre-date this
   record. Implementation aligns the examples with the canonical tokens.
 
@@ -236,7 +232,7 @@ ladder → verdict → forward. TR-11a lands it with the `verdict.phase` attribu
 - Shield events attach as span links. One link per correlated FlowEvent. The link attributes
   carry the event fields: timestamps, family, ports, TCP flags, payload length, path hint and
   the stages integer.
-- Per-stage child spans form the T2 tier. The OTel sampler gates them ([§4] of this record).
+- Per-stage child spans form the T2 tier. The OTel sampler gates them ([§4 of this record](#4-the-cost-tiers)).
 - A link carries a context + attributes, not a span. The one-server-span contract holds.
 
 ## 9. The header form
@@ -262,7 +258,7 @@ The frictions, on the record:
    header lands on the client's socket. Opt-in never shrinks the leak to the reader it hurts.
 3. **Cacheability.** Shared caches store the stamped response. Cached copies keep disclosing
    after the flag flips off.
-4. **Bloat.** The vocabulary carries 22 names (§3.5). The header grows with it on every
+4. **Bloat.** The vocabulary carries 22 names ([§3.5](#35-the-count)). The header grows with it on every
    response.
 5. **Altitude.** The kernel writes no stamp header: XDP runs before the skb exists; TC runs
    before reassembly. Only the engine holds response-stage state. The TR-40a census compiles

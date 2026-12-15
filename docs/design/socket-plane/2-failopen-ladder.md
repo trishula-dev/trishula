@@ -30,7 +30,7 @@ answers a request from its own failure state.
 
 Each row names one failure mode, its detection signal, and the next enforcement tier. Detection
 signals ride existing surfaces: the apply gate, the load gate, the ring events and the verdict
-accounting. The signal discipline follows §9.3: the engine decides, the kernel reports.
+accounting. The signal discipline follows [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state): the engine decides, the kernel reports.
 
 | # | Failure stage | Trigger | Detection signal | Next tier | Verdict handling |
 | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Rule: a runtime parse miss forwards. It never drops silently.
 
 The fast path holds no drop authority over its own failure state. The only drop verdicts at socket
 altitude are enforcement reads: a ban-table hit, a block-disposed verdict-cache hit, a compiled
-`drop` action of a policy whose match succeeded. Each of those is engine-decided state (§9.3) or a
+`drop` action of a policy whose match succeeded. Each of those is engine-decided state ([Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state)) or a
 compiled policy, not a failure response.
 
 | Failure | Fast-path behaviour | Never happens |
@@ -69,7 +69,7 @@ Rule: the XDP ban-table hit keeps its drop verdict. That is shield semantics, no
 handling.
 
 The XDP plane runs pre-TCP, sees no message state, and answers flow keys from the ban and verdict
-maps (§9.3). An XDP ban-table hit drops the packet at the NIC. That drop is a recorded,
+maps ([Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state)). An XDP ban-table hit drops the packet at the NIC. That drop is a recorded,
 engine-issued ban enforced at packet altitude. The socket plane inherits the same map state at
 message altitude. Neither plane treats its own failure as a drop. The difference sits only in
 what each plane sees: packets at XDP, reassembled messages at the socket layer.
@@ -101,7 +101,7 @@ The build lane proves four invariants:
    bundle, the kernel program set or the status surface.
 3. Forward-on-miss: the parse-miss counter and the forward path are the same transaction; the
    counter never rises without the forward.
-4. State reuse: fast-path enforcement reads only §9.3 map state. A verdict not present in the
+4. State reuse: fast-path enforcement reads only [Spec §9.3 — Maps and state](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#93-maps-and-state) map state. A verdict not present in the
    maps or the compiled set is not enforceable at socket altitude.
 
 These invariants carry into the verification plans of the TR-40 spike and any implementation

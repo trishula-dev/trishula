@@ -13,7 +13,7 @@ section), the issue evidence trail (#6, #7, #10, #11, #13, #76, #80), and the
 CI gates. What is NOT delivered is in the README "What does not exist yet"
 section — the <10 ms inline benchmark is **pending TR-24** (the harness does
 not exist yet; the only timing recorded is the apply→effect control-plane
-round trip, 2618 ms ≤ 5 s spec §8 M9 budget).
+round trip, 2618 ms ≤ 5 s [Spec §8 — Architecture](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#8-architecture) M9 budget).
 
 ## What ships (per component)
 
@@ -51,13 +51,13 @@ Evidence trail: #6 (steering hop + delivery) · #7 (parity 19/19) · #10
 #80 (visibility tiers) — each cited from README; the exit-gate demo output is
 pasted verbatim in README "Proof".
 
-## Release assets (spec §9.2 — byte-identical bpf2go objects per arch)
+## Release assets ([Spec §9.2 — Hook inventory](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory) — byte-identical bpf2go objects per arch)
 
 The bpf2go objects are committed per arch and are byte-identical between
 arm64 and amd64 builds (same clang IR emitted for both target keys; sha256
 differ only when the object carries arch-dependent constants — here all four
 pairs hash equal). Attach as release assets **from the tagged tree** after
-re-generating, per §9.2 ("objects generated in-CI via bpf2go so a tagged
+re-generating, per [Spec §9.2 — Hook inventory](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory) ("objects generated in-CI via bpf2go so a tagged
 release ships byte-identical objects"):
 
 | Object | Role |
@@ -102,7 +102,7 @@ into the release's `checksums.txt` asset.
 
 ## Honesty note (must stay in the release notes verbatim)
 
-Unoptimized inline-processing numbers (<10 ms, spec §20.2) are **not** in this
+Unoptimized inline-processing numbers (<10 ms, [Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing)) are **not** in this
 release: the benchmark harness is TR-24 and `test/bench/` is a placeholder.
 The recorded timing is the apply→effect control-plane round trip (2618 ms,
 M9 ≤ 5 s budget — #76). Shield kernel-leg evidence is Linux-VM-based (#10,

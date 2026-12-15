@@ -1,7 +1,7 @@
 package main
 
 // TR-34 (issue #34) — the engine TLS-termination secondary mode. The spec's
-// §6.3 non-goal carve-out carries the decision: the gateway owns termination
+// [Spec §6.3 — Non-goals (the standing boundary)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#63-non-goals-the-standing-boundary) non-goal carve-out carries the decision: the gateway owns termination
 // in the reference deployment and Trishula inspects post-termination
 // plaintext; engine-owned termination stays a secondary, feature-gated mode
 // (the risk register's R4 mitigation: optional, gateway-owned is the
@@ -22,13 +22,13 @@ package main
 // opens no second port and grows no new surface. Transport constraints
 // (docs/design/socket-plane-fast-path.md sections 3.1 and 3.2): this
 // listener stays TCP/TLS; the kernel plane never depends on a termination
-// path (§9.1 — the shield's tls_seen hint records client-side TLS on the
+// path ([Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) — the shield's tls_seen hint records client-side TLS on the
 // wire). The opt-in QUIC/HTTP-3 listener (TR-203 L3, the --h3-listen flag)
 // is the separate UDP leg in h3.go: the same cert pair, the same L4
 // key-exchange profile, the h3 ALPN, the Alt-Svc advertisement on this
 // listener's responses (the 0-RTT posture = reject; see the record). With
 // the flag off, no UDP surface exists and the default stays the
-// gateway-terminated path (the spec's §6.3 non-goal carve-out).
+// gateway-terminated path (the spec's [Spec §6.3 — Non-goals (the standing boundary)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#63-non-goals-the-standing-boundary) non-goal carve-out).
 
 import (
 	"crypto/tls"
