@@ -328,7 +328,7 @@ counter's attribute set stays pinned.
 
 ## TR-16 — the compiled fast path: matcher differential gate
 
-The compiled fast path (spec §11.4) adds its gate to this package.
+The compiled fast path ([Spec §11.4 — The compiled fast path: Vectorscan matcher](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#114-the-compiled-fast-path-vectorscan-matcher)) adds its gate to this package.
 `TestMatcherParityGate` runs the compiled hot-subset scan against the
 live reference projection on every corpus case, per phase.
 
@@ -336,8 +336,8 @@ live reference projection on every corpus case, per phase.
 
 - Package: `internal/engine/matcher`. One concern per part: `Set` carries
   the hot-subset management, `DB` carries the block-mode scan. One scan
-  covers the pattern set over the §11.3 view segments per phase.
-- R2b pressure valve (spec §20.1): `SelectHot` ranks by frequency,
+  covers the pattern set over the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) view segments per phase.
+- R2b pressure valve ([Spec §20.1 — Risk register](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#201-risk-register)): `SelectHot` ranks by frequency,
   descending, under a budget cap. Patterns outside the budget stay
   reference-path-only (never compiled).
 - Seed set: 9 patterns, one per reference rule id the corpus exercises.
@@ -346,7 +346,7 @@ live reference projection on every corpus case, per phase.
   its tagged rule id fires in the live reference phase set. A divergent
   pattern demotes to reference-path-only. The recompiled set must hold
   100% verdict parity on every case with a non-empty active set
-  (self-healing parity, §11.4/§11.8). Parity computes from the live walk
+  (self-healing parity, [Spec §11.4 — The compiled fast path: Vectorscan matcher](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#114-the-compiled-fast-path-vectorscan-matcher)/[Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate)). Parity computes from the live walk
   per case, never from a pinned set.
 
 ### Gate run + pinned census

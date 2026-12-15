@@ -1,8 +1,8 @@
-// Command wire converts the §11.8 differential corpus into raw HTTP/1.1
+// Command wire converts the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) differential corpus into raw HTTP/1.1
 // request wire files, one file per case, for the module-1 lab replay leg.
 //
-// TR-27a (issue #169, spec §7.2): Module 1's teaching corpus is exactly the
-// differential corpus of spec §11.8. The converter reuses the harness's own
+// TR-27a (issue #169, [Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules)): Module 1's teaching corpus is exactly the
+// differential corpus of [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate). The converter reuses the harness's own
 // strict corpus loader (crsdifferential.LoadCorpus), so the lab replays the
 // same bytes the parity gate scores. Output files carry the case name and
 // end in .http; attackdemo crs (the S2 reference-evaluator replay surface)
@@ -56,7 +56,7 @@ func main() {
 		}
 		written++
 	}
-	fmt.Printf("wire: %d raw HTTP/1.1 request files from the §11.8 corpus (out: %s)\n", written, outDir)
+	fmt.Printf("wire: %d raw HTTP/1.1 request files from the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) corpus (out: %s)\n", written, outDir)
 }
 
 // wireRequest renders one corpus case as raw HTTP/1.1 request bytes.
