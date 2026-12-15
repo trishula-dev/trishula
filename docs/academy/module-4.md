@@ -142,7 +142,7 @@ Enforcement tiers
 | L1 rate | rate-window breach | throttle: 429 + `Retry-After` |
 | L2 ban | score at threshold | kernel drop, 429 mirror at the app layer |
 | L3 tarpit | kernel EWMA flood class | kernel tarpit/drop at XDP |
-| L4 prefix | the opt-in §13.3 escalation | prefix-level XDP drop |
+| L4 prefix | the opt-in [Spec §13.3 — The ban algorithm: ScoredWindowBan v1 (specified)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) escalation | prefix-level XDP drop |
 
 The kernel computes no scores (the two-plane law; Module 3). The
 engine decides; the shield enforces. Every ban emits an evidence
@@ -152,11 +152,11 @@ auditable without replaying anything.
 
 ## Lesson 6 — rule examples and their wire anatomy
 
-The §7.2 rule in action. Each model reads different bytes.
+The [Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) rule in action. Each model reads different bytes.
 
 | Model | The rule it reads | Wire anatomy |
 |---|---|---|
-| negative (CRS) | the phase-2 attack ids on the §11.8 corpus cases | the raw request bytes the CRS operator chain scans: UA header values, query strings, form bodies, cookie values |
+| negative (CRS) | the phase-2 attack ids on the [Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate) corpus cases | the raw request bytes the CRS operator chain scans: UA header values, query strings, form bodies, cookie values |
 | negative (CEL) | `DX-LAB-001` (the DX1 lab's enforced rule) | the request line: the method token, the target, the query part after `?` |
 | rate (seed) | `TR02-001` (`request.rate_windows["5m"].requests > 40`) | the request line again, plus the per-source window counters behind `request.rate_windows` ([§9.5](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13)) |
 | ban (ScoredWindowBan) | the event weights above | the verdict evidence the ladder stages emit: CRS rule ids, bot detectors, rate breaches — each tied to the request bytes its detector read |

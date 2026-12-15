@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TR-06 (issue #6, spec v4 section 10.3) — DX1 lab verification.
+# TR-06 (issue #6, [Spec §10.3 — The reference walkthrough (the lab every claim is proven in)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#103-the-reference-walkthrough-the-lab-every-claim-is-proven-in)) — DX1 lab verification.
 #
 # Drives the live topology end to end and prints hop-by-hop header evidence:
 #
@@ -9,7 +9,7 @@
 #          -> cmd/engine transparent ReverseProxy (X-Trishula-Hop)
 #          -> dx1/dx1-echo Service    (the demo pod)
 #
-# Proves the section 10.2 variant-A contract live: NGF steers weighted traffic to
+# Proves the [Spec §10.2 — The contract: Trishula as a Gateway API citizen](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#102-the-contract-trishula-as-a-gateway-api-citizen) variant-A contract live: NGF steers weighted traffic to
 # the engine as it would to any Service; the engine forwards transparently
 # to the pool; readiness/health stays engine-local (/healthz).
 
@@ -44,7 +44,7 @@ kubectl -n "${ENGINE_NS}" get svc,deploy 2>/dev/null || true
 
 GW_ACCEPTED="$(kubectl -n "${NGF_NS}" get gateway "${GATEWAY_NAME}" -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null || true)"
 GW_PROGRAMMED="$(kubectl -n "${NGF_NS}" get gateway "${GATEWAY_NAME}" -o jsonpath='{.status.conditions[?(@.type=="Programmed")].status}' 2>/dev/null || true)"
-log "Gateway ${GATEWAY_NAME} Accepted=${GW_ACCEPTED:-<absent>} Programmed=${GW_PROGRAMMED:-<absent>} (section 10.2: NGF steers to the engine Service as a plain backend)"
+log "Gateway ${GATEWAY_NAME} Accepted=${GW_ACCEPTED:-<absent>} Programmed=${GW_PROGRAMMED:-<absent>} ([Spec §10.2 — The contract: Trishula as a Gateway API citizen](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#102-the-contract-trishula-as-a-gateway-api-citizen): NGF steers to the engine Service as a plain backend)"
 
 # --- hop 2: through NGF to the engine ----------------------------------------
 log "hop 2 — request through NGF -> engine (path ${ROUTED_PATH}, Host ${HOST_HDR}, http://${NODE_IP}:${NODE_HTTP_PORT})"
@@ -97,5 +97,5 @@ else
 fi
 
 log "DX1 verify: hop 1 NGF -> hop 2 engine -> hop 3 echo pod all evidenced above"
-log "section 10.2 variant A reproduced live: gateway -> engine backend -> transparent forward -> demo pool"
+log "[Spec §10.2 — The contract: Trishula as a Gateway API citizen](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#102-the-contract-trishula-as-a-gateway-api-citizen) variant A reproduced live: gateway -> engine backend -> transparent forward -> demo pool"
 log "Done. The lab remains installed (no teardown)."

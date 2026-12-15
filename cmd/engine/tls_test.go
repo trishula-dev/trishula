@@ -1,7 +1,7 @@
 package main
 
 // TR-34 (issue #34) — the engine TLS-termination secondary mode, the spec's
-// §6.3 non-goal carve-out with the R4 mitigation (optional, feature-gated;
+// [Spec §6.3 — Non-goals (the standing boundary)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#63-non-goals-the-standing-boundary) non-goal carve-out with the R4 mitigation (optional, feature-gated;
 // gateway-owned termination is the default). The gate resolves from the
 // --tls-cert/--tls-key pair; with the pair set the engine terminates TLS on
 // its own listener and serves the unchanged host behind it — the TR-06
@@ -11,7 +11,7 @@ package main
 // (build failure); GREEN defines them and wires the flags in main().
 // Kernel-free: pure-Go host tests. The kernel plane is untouched — the
 // shield's tls_seen flow hint records client-side TLS on the wire (the
-// spec's §9.1 rule: the kernel never depends on a termination path), and the
+// spec's [Spec §9.1 — The two-plane principle](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#91-the-two-plane-principle) rule: the kernel never depends on a termination path), and the
 // socket-plane transport constraints hold: TCP/TLS only at this listener, no
 // HTTP/3 surface, no fast-path or HPACK behavior change (docs/design/
 // socket-plane-fast-path.md sections 3.1 and 3.2).

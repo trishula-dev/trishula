@@ -129,14 +129,14 @@ first-line method matching by fixed loads, path-prefix decisions via
 trie, duplicate Content-Length detection, and a `fastpath`
 classification tag. Every fast-path verdict is advisory. The engine
 re-parses authoritatively, and the diffs feed the parity gates
-(§11.8). Visibility has contracts per traffic shape
+([Spec §11.8 — CRS differential parity gate](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#118-crs-differential-parity-gate)). Visibility has contracts per traffic shape
 ([spec §9.7](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#97-visibility-contracts-per-mode);
 the shield measures its tier at boot and refuses to run where the tier
 is insufficient — `TierRefusal`, fail-closed).
 
 ## Lesson 7 — rule example: the ban path from engine to NIC
 
-The §7.2 rule in action: one decision, named wire anatomy. The ban
+The [Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) rule in action: one decision, named wire anatomy. The ban
 write is the product's clearest engine→kernel example.
 
 ```
@@ -149,7 +149,7 @@ shield: XDP/TC reads ban_table per packet                            <- 4
 
 - Step 2's `ban_key` carries a family-discriminated address union (an
   IPv4 arm and a 16-byte IPv6 arm) plus a family field — the
-  dual-stack wire contract the spec's §19.1 sketches and the repo
+  dual-stack wire contract the [Spec §19.1 — Stage sketches from the code (v0 PoC)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#191-stage-sketches-from-the-code-v0-poc) sketches and the repo
   pins (`TestBanEntryWireContract`, `TestBansV4WireContract`).
 - Step 4's enforcement needs no parse at all: the key lookup is a map
   read. This is what ban enforcement buys at line rate.

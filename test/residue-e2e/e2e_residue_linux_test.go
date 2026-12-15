@@ -691,7 +691,7 @@ func runGate(t *testing.T, prev *installSnapshot) installSnapshot {
 	}
 	assertInstallVisible(t, kr, sc, snap, pre)
 
-	// The full teardown (the §16.4 order) rides the injected Uninstaller:
+	// The full teardown (the [Spec §16.4 — Lifecycle of Trishula in a cluster](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#164-lifecycle-of-trishula-in-a-cluster)) rides the injected Uninstaller:
 	// per-hook detach, per-interface TC filter removal, the BPFFS subtree
 	// sweep. The sweep must read zero after the settle poll.
 	un := &liveUninstaller{sc: sc, xdp: xdp, c1: c1, c2: c2}

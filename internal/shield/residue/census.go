@@ -53,7 +53,7 @@ type Object struct {
 
 // Scope selects the objects the shield owns.
 //
-//	BPFFSRoot is the pinned-object subtree (§16.4: /sys/fs/bpf/trishula/).
+//	BPFFSRoot is the pinned-object subtree ([Spec §16.4 — Lifecycle of Trishula in a cluster](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#164-lifecycle-of-trishula-in-a-cluster): /sys/fs/bpf/trishula/).
 //	Programs and Maps list the kernel names the shield installs. Ifaces
 //	lists the managed interfaces the shield attaches.
 type Scope struct {

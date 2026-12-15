@@ -2,7 +2,7 @@
 # Content-Length field values with EQUAL values (RFC 9112 §6.3 grants the
 # recipient a MAY freedom on equal-value duplicates; the engine resolves
 # the freedom strictly at the WAF altitude — reject-on-ambiguity, the
-# §18.2 treatment — because a value the pool may read differently is the
+# [Spec §18.2 — Threats and treatments](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#182-threats-and-treatments) treatment — because a value the pool may read differently is the
 # attack signal itself. Go net/http trims and deduplicates the same
 # shape; the engine's own parse layer owns a stricter cell per the
 # record's reject table.) raw_head carries the exact request head: the

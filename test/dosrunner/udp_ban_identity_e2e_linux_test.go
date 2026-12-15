@@ -95,7 +95,7 @@ func identityDrive(t *testing.T, src string, n int) {
 // TestUDPBanIdentityRows = probe P7 on the L1 UDP leg: the live ban row
 // reads the keyed source's QUIC-class flow (leg A) and never covers the
 // re-addressed stream (leg B) — the source-key identity the record's
-// §13.3 ban path pins for v0.
+// [Spec §13.3 — The ban algorithm: ScoredWindowBan v1 (specified)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) ban path pins for v0.
 func TestUDPBanIdentityRows(t *testing.T) {
 	mustRoot195(t)
 	cleanup195(t)

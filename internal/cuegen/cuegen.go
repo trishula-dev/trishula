@@ -14,8 +14,8 @@
 // carries its validation layer (cue/crd) and vet checks it; this package
 // does not write it.
 //
-// The spec cites: docs/spec.md section 19 (reference implementation,
-// declarative artefacts) and section 8.2 (the component map).
+// The spec cites: [Spec §19 — Reference Implementation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#19-reference-implementation) (reference implementation,
+// declarative artefacts) and [Spec §8.2 — Component map](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#82-component-map) (the component map).
 package cuegen
 
 import (

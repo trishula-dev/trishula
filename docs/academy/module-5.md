@@ -6,7 +6,7 @@ lives in
 The pedagogy rules live in
 [spec §7.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules).
 
-Spec §7.2 pins the frontier scope: PQC is in scope from v1 of the
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) pins the frontier scope: PQC is in scope from v1 of the
 docs, not of the data plane. The module teaches the 2026 reality and
 records every unshipped claim as PENDING with its owning item.
 
@@ -17,7 +17,7 @@ records every unshipped claim as PENDING with its owning item.
 | 1 | HTTP/3 posture | QUIC packets over UDP; the evaluation pin |
 | 2 | PQ key exchange | the X25519MLKEM768 share: 1,216 bytes, not 32 |
 | 3 | PQ as signal | hello size and fingerprint deltas, and their spoofability |
-| 4 | AI abuse classes | the §14 catalog: request and response classes |
+| 4 | AI abuse classes | the [Spec §14 — ML & Adaptive Detection](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#14-ml--adaptive-detection) catalog: request and response classes |
 | 5 | The hand-off contract | feature views, never raw packets |
 | 6 | Rule anatomy | today's view against the AI-abuse needs |
 | 7 | The lab | the verdict vocabulary, the compile gate, the fail-closed leg |
@@ -38,7 +38,7 @@ boundary of the product posture:
   and [TR-29](https://github.com/trishula-dev/trishula/issues/29).
 
 The module teaches the why before the product carries the claim. That
-order is the curriculum's own rule (§7.2). HTTP over QUIC keeps the
+order is the curriculum's own rule ([Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules)). HTTP over QUIC keeps the
 same request semantics; the bytes move plane, so the analysis point
 moves plane with them.
 
@@ -103,7 +103,7 @@ phases and their own views (lesson 6).
 
 ## Lesson 5 — the hand-off contract: ML never reads packets
 
-Spec §14.2 binds every model tier to one rule: ML reads feature views
+[Spec §14.2 — The hand-off contract: ML never reads packets](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#142-the-hand-off-contract-ml-never-reads-packets) binds every model tier to one rule: ML reads feature views
 built from engine and eBPF events. Never raw wire data.
 
 - The extractor builds a versioned FeatureView from the parsed request
@@ -122,9 +122,9 @@ view boundary keeps every model verdict auditable like the rest.
 
 | Need | The view it wants | State |
 |---|---|---|
-| body-shaped request rules (`size(request.body.messages) > 128`) | the §11.3 body scope | PENDING — the view carries method, path, query, rate windows |
-| response-side exfiltration rules | a response view | PENDING — §14.1 S5, P2 |
-| prompt-injection classifiers | feature views over token sequences | PENDING — §14.1 S4, P1+ |
+| body-shaped request rules (`size(request.body.messages) > 128`) | the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) body scope | PENDING — the view carries method, path, query, rate windows |
+| response-side exfiltration rules | a response view | PENDING — [Spec §14.1 — Scenario catalog](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#141-scenario-catalog) S5, P2 |
+| prompt-injection classifiers | feature views over token sequences | PENDING — [Spec §14.1 — Scenario catalog](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#141-scenario-catalog) S4, P1+ |
 
 The body wall carries live evidence. The DX1 broken-policy fixture
 asks for `size(request.body.messages)`, and the operator compile gate
@@ -156,7 +156,7 @@ full shape: [`lab/module-5/README.md`](../../lab/module-5/README.md).
 
 ## The product is the textbook
 
-Spec §7.2 names the product's teaching mechanism: the verdict trace
+[Spec §7.2 — The pedagogy rules](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#72-the-pedagogy-rules) names the product's teaching mechanism: the verdict trace
 carries the module link, so a developer reads the lesson at incident
 time (the DX5 deliverable in
 [§7.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#73-deliverables)).
