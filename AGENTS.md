@@ -22,7 +22,7 @@ fail-open by default, bounded parsing, verifier-checked), a **userspace engine**
 over a structured request view, OpenAPI positive security, JA4/header bot
 fingerprints, evidence-recorded ScoredWindowBan, OpenTelemetry-correlated
 verdicts), and a **Kubernetes-native control plane** (`WAFPolicy` CRD → operator
-compile → engine bundle, the §8.1 "one policy artifact, many enforcement
+compile → engine bundle, the [Spec §8.1 — Design principles](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#81-design-principles) "one policy artifact, many enforcement
 altitudes" pipeline).
 
 The delivery unit is an **hour-scale slice** with a watchable RED→GREEN
@@ -32,12 +32,12 @@ is proven in the [DX1 lab](lab/dx1/README.md), not asserted.
 
 Other documents worth knowing:
 
-- [`README.md`](README.md): status, badge rows, layout, the §20.2 exit checklist.
+- [`README.md`](README.md): status, badge rows, layout, the [Spec §20.2 — Phasing](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#202-phasing) exit checklist.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): the working agreement (ground rules, PR template).
 - [`SECURITY.md`](SECURITY.md): vulnerability reporting policy. See [Security](#security).
 - [`docs/spec.md`](docs/spec.md): the design (v4) — **the** design source for every issue.
 - [`docs/academy/`](docs/academy/): teach-the-web curriculum artifacts.
-- [`docs/paper.md`](docs/paper.md): research paper source.
+- [`docs/trishula-paper.md`](docs/trishula-paper.md): research paper source.
 
 ## Repository structure
 
@@ -48,8 +48,8 @@ Other documents worth knowing:
 | `deployment/` | Generated manifest tree (TR-46): `dx1/manifests/` holds the labs' applied manifests, written by `cmd/cuegen` from `cue/lab/dx1` — never hand-edited |
 | `bpf/` | Kernel C sources: `shield_xdp.c` (XDP ACL/verdict-cache/ban table), `flow_tc.c` (TC ringbuf producer) — CO-RE, bpf2go |
 | `cmd/` | Command surfaces: `engine` (transparent proxy host + bundle consult), `operator` (CRD watch → compile → bundle), `shield` (eBPF loader), `trishula` (CEL rule engine CLI), `trishulactl`, `attackdemo` (the TR-43 live demo binary), `cuegen` (TR-46: regenerates the derived artefacts from cue/) |
-| `internal/engine/` | The detection ladder: `ingest/` (ringbuf drain → tx assembly), `ladder/` (S0–S5 verdicts + verdict vocabulary), `cel/` (the CEL rule env + request view), `http1/` (HTTP/1 parse into the §11.3 view), `botdef/` (JA4 + header fingerprints, §12), `rateban/` (the §13 rate plane: §13.2 per-route rate algorithms + ScoredWindowBan v1 + evidence sink), `otel/` (verdict trace/metric/log triad, §15) |
-| `internal/crs/` | The embedded Coraza wrapper (reference CRS evaluator, §11.2) + Seclang testdata |
+| `internal/engine/` | The detection ladder: `ingest/` (ringbuf drain → tx assembly), `ladder/` (S0–S5 verdicts + verdict vocabulary), `cel/` (the CEL rule env + request view), `http1/` (HTTP/1 parse into the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) view), `botdef/` (JA4 + header fingerprints, [Spec §12 — Bot Defense & Anti-Automation](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#12-bot-defense--anti-automation)), `rateban/` (the [Spec §13 — Rate Limiting, DoS Response & Temporary Bans](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#13-rate-limiting-dos-response--temporary-bans) rate plane: [Spec §13.2 — The rate algorithms (per-route, CRD-selected)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#132-the-rate-algorithms-per-route-crd-selected) per-route rate algorithms + ScoredWindowBan v1 + evidence sink), `otel/` (verdict trace/metric/log triad, [Spec §15 — OpenTelemetry Observability](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#15-opentelemetry-observability)) |
+| `internal/crs/` | The embedded Coraza wrapper (reference CRS evaluator, [Spec §11.2 — CRS: the correctness baseline](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#112-crs-the-correctness-baseline)) + Seclang testdata |
 | `internal/operator/` | `compile.go` (WAFPolicy → Bundle wire format v1 + Load verify gates + in-process Eval), `reconcile.go` (CRD watch → compile → bundle publish) |
 | `internal/cuegen/` | TR-46 derivation through the CUE Go API (`Plan`/`Run` + the golden + structure tests); the record: `docs/adr/0004-cue-declarative-layer.md` |
 | `internal/fastpath/` | TR-40 compiler skeleton: the fast-path census classes + the WAFPolicy field classifier (kernel-free; the design record: `docs/design/socket-plane/4-compiler-census.md`) |
@@ -78,10 +78,10 @@ Verdict vocabulary lives in `internal/engine/ladder/ladder.go`
 
 **Key files:** `internal/engine/ladder/engine.go` (stage wiring +
 `Use(stage, evaluator)`), `internal/engine/ingest/tx.go` (the per-transaction
-context + `Metadata` map), `internal/engine/cel/view.go` (the §11.3 request
+context + `Metadata` map), `internal/engine/cel/view.go` (the [Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl) request
 view).
 
-## The request view (§11.3) and CEL rules
+## The request view ([Spec §11.3 — CEL as the developer-facing DSL](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#113-cel-as-the-developer-facing-dsl)) and CEL rules
 
 The `internal/engine/cel/view.go` view is the **only** surface rules see:
 method + path + headers + `request.query` (GEP-1897, TR-08b) + body fields.
@@ -95,7 +95,7 @@ hand edit fails the cue-gate golden diff — a change to the pack is a
 change in the CUE source. New rules
 extend the pack; a rule's `id` doubles as the rule-pack digest input.
 
-## Kernel plane (bpf/, spec §9)
+## Kernel plane (bpf/, [Spec §9 — eBPF Packet Path](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#9-ebpf-packet-path))
 
 - **Objects are committed** (`bpf2go` generated `*_bpfel.o`); regenerate via
   `go generate ./...` and commit both arch objects; tagged releases ship
@@ -185,7 +185,7 @@ it already lives there, add a **row** to it. Do not create a second home.
   (the same commands go-build.yml runs). Kernel-side changes additionally need
   the in-VM gate outputs.
 
-## The bundle pipeline (§8.1) and the operator
+## The bundle pipeline ([Spec §8.1 — Design principles](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#81-design-principles)) and the operator
 
 ```text
 WAFPolicy CR (apply)
@@ -299,7 +299,7 @@ verified, not copied; AI involvement is disclosed in the advisory itself.
 
 - Treat every request byte, rule argument, kernel map value and CRD field as
   attacker-controlled input. Validate it.
-- The kernel plane is fail-open by default (§9): a bug in the shield must never
+- The kernel plane is fail-open by default ([Spec §9 — eBPF Packet Path](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#9-ebpf-packet-path)): a bug in the shield must never
   take down the traffic path — a change to the bpf programs must prove its
   failure modes (verifier-clean, map-update-failure = pass-through).
 - Never log sensitive data (tokens, authz headers, request bodies).

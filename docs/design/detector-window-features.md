@@ -10,7 +10,7 @@ evidence. This record was drafted as 0004 while in review; the TR-46 lane
 renumbers to 0006 before merge (numbering never recycles; no accepted
 record changed). The shield's per-flow map (`flow_stats`, bpf/flow_tc.c) carried
 only `syn_ts`, `req_bytes` and `seg_count` — no window: the engine could
-not tell a trickle from a burst. The §13.7 engine-plane duty (slowloris
+not tell a trickle from a burst. The [Spec §13.7 — DoS response posture (who does what)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#137-dos-response-posture-who-does-what) engine-plane duty (slowloris
 shape over kernel features) requires the first and last counted-segment
 timestamps. Changing the map value layout is a persistent-kernel-artifact
 change, so the decision gets a record. The layout change is not a wire
