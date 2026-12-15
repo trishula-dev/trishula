@@ -82,7 +82,7 @@ pins. The sparse coverage is itself the posture statement.
 | 1 | client → gateway, transport | kernel XDP, L3/L4 | UDP flood tarpits and LPM ACL; no request view | F3 |
 | 2 | client → gateway, termination | gateway terminator | terminator territory; no repo test pins it | F1, F2 |
 | 3 | client → gateway, flow telemetry | kernel TC | TCP-only walk; QUIC flows emit no event | F5 |
-| 4 | gateway → engine, upstream | engine parse layers | h1/h2c legs carry view parity; the engine never sees h3 | F2, fact 3 of [Spec §2.1 — D1 — Kubernetes-native: the WAF is CRDs, not config files](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#21-d1--kubernetes-native-the-waf-is-crds-not-config-files) |
+| 4 | gateway → engine, upstream | engine parse layers | h1/h2c legs carry view parity; the engine never sees h3 | F2, fact 3 of [§2.1 — The terminator leg](#21-the-terminator-leg) |
 | 5 | gateway → engine, fast path | socket plane | TCP-only; h3 is a non-goal at the tracked evaluation | F6 |
 | 6 | client → ban path, identity | bot plane + [Spec §13.3 — The ban algorithm: ScoredWindowBan v1 (specified)](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) | transport code `q` derives over a summary; the ban keys read one source per key | F7; [§13.3](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified) |
 

@@ -85,7 +85,7 @@ route at T2/T3 and reach the engine (part 2, §1).
 Decision: record HTTP/3 as a non-goal. The re-evaluation trigger is a kernel reassembly surface
 for QUIC at the socket altitude. The trigger is recorded, not claimed; no commitment rides on it.
 
-## 4. Performance protocol — [Spec §17](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan) cells, pre and post
+## 4. Performance protocol — [§17](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan) cells, pre and post
 
 Rule: every fast-path latency or throughput claim cites one recorded sweep. No sweep, no claim.
 
@@ -96,7 +96,7 @@ Rule: every fast-path latency or throughput claim cites one recorded sweep. No s
 | PRE (baseline) | XDP → ringbuf → engine evaluation | current tree, before TR-40 kernel work |
 | POST (fast-path tiers) | T1 fast-path enforcement + T2/T3 forwards on degradation | TR-40 spike tree, programs attached |
 
-### 4.2 The [Spec §17](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan) cells
+### 4.2 The [§17](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#17-performance-targets--benchmark-plan) cells
 
 The PRE sweep records the baseline path. Budgets read from [Spec §17.1 — Budgets by stage](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#171-budgets-by-stage):
 
