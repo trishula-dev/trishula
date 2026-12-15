@@ -58,5 +58,5 @@ Records keep the old names verbatim (the D-set exemption list):
 - The `design-docs-2026-10` tag and its release.
 
 The spec carries the pointer row:
-[§16.5 Versioning, upgrades, rollback](../spec.md#165-versioning-upgrades-rollback).
+[§16.5 Versioning, upgrades, rollback](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#165-versioning-upgrades-rollback).
 Nothing is deferred.

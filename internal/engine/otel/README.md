@@ -1,4 +1,4 @@
-# internal/engine/otel — verdict observability pipeline (TR-11, spec §15)
+# internal/engine/otel — verdict observability pipeline (TR-11, [Spec §15 — OpenTelemetry Observability](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#15-opentelemetry-observability))
 
 Three signals per request+verdict — span `trishula.verdict`, counter
 `verdicts_total`, log record `trishula.verdict` — emitted in-process through
