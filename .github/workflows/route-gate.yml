@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trishula-route-gate
+  group: route-gate-${{ github.event.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
