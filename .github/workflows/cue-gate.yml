@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trishula-cue-gate
+  group: cue-gate-${{ github.event.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

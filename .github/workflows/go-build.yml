@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trishula-go-build
+  group: go-build-${{ github.event.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

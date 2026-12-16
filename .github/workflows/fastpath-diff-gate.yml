@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trishula-fastpath-diff-gate
+  group: fastpath-diff-gate-${{ github.event.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
