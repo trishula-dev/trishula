@@ -76,7 +76,7 @@ organization = "trishula-dev project"
 | **What it runs on** | Standard Kubernetes (kind/minikube → k3s → managed), kernel ≥ 5.8; NGINX Gateway Fabric is the reference gateway — every traffic-path claim is demonstrated against it first |
 | **What it enforces** | OWASP CRS signatures *and* positive security (OpenAPI), bot/anti-automation detection, per-route rate limiting, score-based **temporary bans** (fail2ban-for-HTTP, a specified algorithm) |
 | **What developers write** | CEL expressions over a structured request view, OpenAPI specs, plain YAML CRDs — `kubectl apply` is the whole deployment story |
-| **What it teaches** | HTTP/1.1, HTTP/2, HTTP/3, TLS, QUIC, post-quantum readiness — via the docs, labs, and a curriculum (§7), SPIFFE/SPIRE-style: the product is a teacher |
+| **What it teaches** | HTTP/1.1, HTTP/2, HTTP/3, TLS, QUIC, post-quantum readiness — via the docs, labs, and a curriculum ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)), SPIFFE/SPIRE-style: the product is a teacher |
 | **License** | MIT · full OSS dependency chain · no data-plane exit to third parties |
 
 ```mermaid
@@ -109,9 +109,9 @@ flowchart LR
 
 - **Control plane (`trishula-operator`).** The operator compiles the CRDs (`WAFPolicy` / `APISpec` / `RuleSet` / `BanPolicy`) into signed bundles. The bundle carries evaluator chains, matcher DBs, kernel map values and ban thresholds. Hot reload stays within 5 s. Canary rollout, shadow mode for every change and OTel-native telemetry complete the plane. A CRS differential parity gate runs in CI.
 
-**The reference deployment.** NGF terminates TLS at a Gateway API `Gateway`. The AI/app routes steer to Trishula as a plain `backendRef` Service. Any conformant implementation (Envoy Gateway, kgateway, Istio, Traefik) supports the same shape. Trishula is deliberately gateway-agnostic. NGF is where the contract is *proved*, not where it ends. A v2 ext_proc mode (§10.4) removes the proxy hop entirely on ext_proc-capable gateways.
+**The reference deployment.** NGF terminates TLS at a Gateway API `Gateway`. The AI/app routes steer to Trishula as a plain `backendRef` Service. Any conformant implementation (Envoy Gateway, kgateway, Istio, Traefik) supports the same shape. Trishula is deliberately gateway-agnostic. NGF is where the contract is *proved*, not where it ends. A v2 ext_proc mode ([§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment)) removes the proxy hop entirely on ext_proc-capable gateways.
 
-**Differentiation, as specification.** The OSS WAF field is not empty. "More than OSS WAF" is a feature list, not a slogan (§2.3, §4):
+**Differentiation, as specification.** The OSS WAF field is not empty. "More than OSS WAF" is a feature list, not a slogan ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions), [§4 — Related Work — What We Borrow, Where We Sit](#4-related-work--what-we-borrow-where-we-sit)):
 
 1. eBPF altitude with kernel-enforced bans.
 2. Positive security via OpenAPI.
@@ -137,7 +137,7 @@ These are **design decisions, not preferences**. The decisions keep the project 
 - Trishula participates in traffic **as a Gateway API citizen**: a Deployment-backed Service behind `HTTPRoute` `backendRefs`. The Service is readiness-gated, health-checked, weight-steerable and canary-able. The gateway owns traffic strategy. The WAF never selects endpoints.
 - **Reference deployment = NGINX Gateway Fabric.** Why NGF: NGINX-org maintenance and the Apache-2.0 licence. The NGINX data plane (h2c upstreams, TLS termination, BackendTLSPolicy) is production-hardened. NGF 2.x is Gateway-API-conformant and integrates the Gateway API Inference Extension (EPP) for model-pool steering. Its security-stage documentation patterns (WAF policy attachment, guardrails processing) are the reference shapes for a Gateway. Trishula requires *nothing beyond conformant Gateway API* for its core contract. NGF is where it is proven first, with reproducible lab manifests.
 
-- Portability is insurance, not marketing. §10.5 records the honest delta per gateway class. No commercial component sits anywhere in the reference path.
+- Portability is insurance, not marketing. [§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment) records the honest delta per gateway class. No commercial component sits anywhere in the reference path.
 
 ### 2.3 D3 — Detection depth: more than negative signatures
 
@@ -164,9 +164,9 @@ flowchart TB
 
 - **Bot detection (S5):** JA4/JA4S TLS fingerprints (terminated-hop observed), header order/entropy fingerprinting and per-source behavioral windows. The evidence feeds per-request verdicts and the ban engine's score.
 
-- **Rate + temporary bans (S6, §13):** the fail2ban-for-HTTP algorithm of §13: specified, auditable, kernel-enforced for repeat offenders.
+- **Rate + temporary bans (S6, [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)):** the fail2ban-for-HTTP algorithm of [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans): specified, auditable, kernel-enforced for repeat offenders.
 
-- **ML (S7):** local ONNX scorers run inline; heavier judges run async. Verdicts go to cache and backfill to the kernel maps (§14).
+- **ML (S7):** local ONNX scorers run inline; heavier judges run async. Verdicts go to cache and backfill to the kernel maps ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)).
 
 ### 2.4 D4 — Developer-first: the adoptability thesis
 
@@ -178,11 +178,11 @@ Concretely, this thesis is enforced by five product properties:
 2. **One config surface: CRDs + OpenAPI the developers already maintain.** Positive security derives from artifacts API teams already produce. The spec behind their SDK is the policy.
 3. **One observability language: OTel.** Verdict traces, metrics and first-class OTLP logs correlate by trace ID. The team reads them in the backend it already runs — not in a vendor console.
 4. **Failure semantics, one sentence per route.** The mode: fail-open or fail-closed, chosen in the `WAFPolicy`. The state: a CRD condition. The view: the trace.
-5. **Docs that teach the wire (§7):** every rule example links to the bytes it inspects. The docs double as an HTTP/2, TLS and QUIC curriculum. The doc has failed when a developer does not understand why a rule fires.
+5. **Docs that teach the wire ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)):** every rule example links to the bytes it inspects. The docs double as an HTTP/2, TLS and QUIC curriculum. The doc has failed when a developer does not understand why a rule fires.
 
 ### 2.5 D5 — Honesty as a mechanism: shadow-first and differential parity
 
-Every change (rule, schema, ML model, ban threshold) ships **shadow-first**. Promotion follows evidence (matches, FP delta). CRS compatibility is enforced twice. The verdict-level differential gate runs against the reference evaluator, in CI and in production telemetry (§11.8). "Compatible" claims die quietly in every engine in this field; Trishula makes them CI failures instead. Performance targets carry the "target" label until a benchmark measures them (§17). Visibility gaps per traffic shape are documented contracts (§9.7).
+Every change (rule, schema, ML model, ban threshold) ships **shadow-first**. Promotion follows evidence (matches, FP delta). CRS compatibility is enforced twice. The verdict-level differential gate runs against the reference evaluator, in CI and in production telemetry ([§11 — Rule Engine and Detection](#11-rule-engine--detection)). "Compatible" claims die quietly in every engine in this field; Trishula makes them CI failures instead. Performance targets carry the "target" label until a benchmark measures them ([§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan)). Visibility gaps per traffic shape are documented contracts ([§9 — eBPF Packet Path](#9-ebpf-packet-path)).
 
 ### 2.6 D6 — One project, several repos: `trishula-dev` + `trishula.dev`
 
@@ -229,7 +229,7 @@ The estate is a Kubernetes cluster in front of a Gateway-API data plane. The ref
 
 - **open-appsec / SafeLine (OSS ML WAFs):** the closest prior art in detection depth. open-appsec couples a learning engine to enforcement with CRDs; the coupling runs through a central management plane[192][239]. SafeLine is container-nginx-shaped with a semantic pipeline[196][205]. Neither carries an eBPF data plane. Neither speaks the Gateway-API steering contract. Neither treats developer comprehensibility as a design target.
 
-- **fail2ban / CrowdSec style remediation:** the right *idea* (score behavior, ban temporarily, unban on evidence) at the wrong altitude. The wrong parts: log parsing after the fact; filesystem state; no HTTP-native view; no per-route policy. Trishula moves the idea onto the wire, into the kernel and into the CRD (§13)[145][147].
+- **fail2ban / CrowdSec style remediation:** the right *idea* (score behavior, ban temporarily, unban on evidence) at the wrong altitude. The wrong parts: log parsing after the fact; filesystem state; no HTTP-native view; no per-route policy. Trishula moves the idea onto the wire, into the kernel and into the CRD ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans))[145][147].
 
 ### 3.4 Target users
 
@@ -265,7 +265,7 @@ The estate is a Kubernetes cluster in front of a Gateway-API data plane. The ref
 
 - **CrowdSec's community telemetry idea** — crowd blocklists as one ban-engine input; optional and CRD-gated[145][170].
 
-- **fail2ban's temporal ban UX** — score thresholds, temporary bans with expiry, an evidence-driven release. The re-spec for HTTP runs at wire speed (§13)[147].
+- **fail2ban's temporal ban UX** — score thresholds, temporary bans with expiry, an evidence-driven release. The re-spec for HTTP runs at wire speed ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans))[147].
 
 - **Cilium's two-plane architecture** — eBPF fast path + userspace L7 proxy, the proven decomposition for exactly this problem[85][87].
 
@@ -292,21 +292,21 @@ quadrantChart
 
 - **Gateway-API-native steering posture** proved on NGF.
 
-- **CRS differential parity as a product feature** (§11.8) — more than a test add-on.
+- **CRS differential parity as a product feature** ([§11 — Rule Engine and Detection](#11-rule-engine--detection)) — more than a test add-on.
 
-- **Specified temporary-ban algorithm with kernel enforcement** (§13) — absent from every project in the table above.
+- **Specified temporary-ban algorithm with kernel enforcement** ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) — absent from every project in the table above.
 
-- **A teach-the-web curriculum as a deliverable** (§7) — SPIFFE/SPIRE treat docs as the product. No WAF carries the same choice.
+- **A teach-the-web curriculum as a deliverable** ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)) — SPIFFE/SPIRE treat docs as the product. No WAF carries the same choice.
 
 ## 5. Developer Experience Charter
 
-The charter is testable: each commitment below carries a CI check or an acceptance test. A break is a bug with the same severity as a detection miss. The thesis of §2.4 stands behind the severity: *understandability is the security feature*.
+The charter is testable: each commitment below carries a CI check or an acceptance test. A break is a bug with the same severity as a detection miss. The thesis of [§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions) stands behind the severity: *understandability is the security feature*.
 
 | # | Commitment | Test that enforces it |
 |---|-----------|----------------------|
 | DX1 | A developer's first custom rule ships in ≤ 15 minutes from `git clone` (lab: kind + NGF + Trishula + one CEL rule, fixture-verified) | CI runs the lab script nightly; timing asserted |
 | DX2 | Every CEL rule error message names the offending field and suggests the structured-view path | fixture corpus → assert error text shape |
-| DX3 | Every documented rule links to the wire-level explainer (§7) for the fields it touches | docs lint: backlink check per example |
+| DX3 | Every documented rule links to the wire-level explainer ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)) for the fields it touches | docs lint: backlink check per example |
 | DX4 | No rule requires vendor-dialect knowledge (no ModSec directives exposed unless importing CRS) | docs lint + API review gate |
 | DX5 | A blocked request surfaces a self-explaining verdict: rule ID, plain-language reason, link to the rule's doc + fixture request | golden trace tests over verdict telemetry |
 | DX6 | Removing Trishula returns the cluster to the pre-install state with zero kernel residue | uninstall CI job runs `bpftool` assertions |
@@ -342,23 +342,23 @@ flowchart LR
 
 **G1 — Inline without a proprietary hop.** Trishula sits between the gateway and pools as a Deployment-backed Service. Any conformant Gateway-API implementation steers to it. **NGF is the reference proof, validated in CI.**
 
-**G2 — eBPF speed where it counts.** The XDP/TC fast path carries L3/L4 ACLs, flood defense, cached verdicts and **ban-table enforcement** in kernel. Deep inspection runs in userspace, co-located on the same node behind a shared ring buffer. The targets live in §17.
+**G2 — eBPF speed where it counts.** The XDP/TC fast path carries L3/L4 ACLs, flood defense, cached verdicts and **ban-table enforcement** in kernel. Deep inspection runs in userspace, co-located on the same node behind a shared ring buffer. The targets live in [§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan).
 
-**G3 — CRS compatibility as the correctness baseline.** The engine imports and evaluates OWASP CRS (incl. SecLang) with verdict-level parity (§11.8). A compiled fast-path matcher covers the hot subset. Differential shadow mode catches any fast-path regression against the reference evaluator.
+**G3 — CRS compatibility as the correctness baseline.** The engine imports and evaluates OWASP CRS (incl. SecLang) with verdict-level parity ([§11 — Rule Engine and Detection](#11-rule-engine--detection)). A compiled fast-path matcher covers the hot subset. Differential shadow mode catches any fast-path regression against the reference evaluator.
 
 **G4 — A rule language engineers want to use.** CEL runs over the structured request view. SecLang import serves the CRS estate. Hot reload runs via CRD apply. Evaluation carries a cost budget.
 
 **G5 — Positive security.** OpenAPI 3.1 schema enforcement carries discovery/learn mode and drift telemetry. The enforcement derives from specs developers already maintain.
 
-**G6 — Bot defense and anti-automation.** The stack: JA4/JA4S, header-order and entropy fingerprints, behavioral windows. Per-detector verdicts feed the inline decisions and the ban engine (§12).
+**G6 — Bot defense and anti-automation.** The stack: JA4/JA4S, header-order and entropy fingerprints, behavioral windows. Per-detector verdicts feed the inline decisions and the ban engine ([§12 — Bot Defense and Anti-Automation](#12-bot-defense--anti-automation)).
 
-**G7 — Rate limiting and temporary bans as specified mechanisms.** Multi-window sliding rates run alongside score-based temporary bans with expiry and evidence-driven release. The design is fail2ban-for-HTTP, kernel-enforced for repeat offenders (§13).
+**G7 — Rate limiting and temporary bans as specified mechanisms.** Multi-window sliding rates run alongside score-based temporary bans with expiry and evidence-driven release. The design is fail2ban-for-HTTP, kernel-enforced for repeat offenders ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)).
 
-**G8 — ML with a clean hand-off contract.** Feature views derive from engine + eBPF events. Local ONNX scoring runs in-band under a 1 ms budget. Heavier semantic judges run async with verdict caching (§14).
+**G8 — ML with a clean hand-off contract.** Feature views derive from engine + eBPF events. Local ONNX scoring runs in-band under a 1 ms budget. Heavier semantic judges run async with verdict caching ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)).
 
-**G9 — Observable by default, in OTel.** OTLP traces, metrics *and logs* ship as the default. Every verdict is a correlated span. Shields export kernel counters. Per-route dashboards ship in-repo (§15).
+**G9 — Observable by default, in OTel.** OTLP traces, metrics *and logs* ship as the default. Every verdict is a correlated span. Shields export kernel counters. Per-route dashboards ship in-repo ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)).
 
-**G10 — Teach the web.** The docs, labs and curriculum of §7 are a first-class deliverable of the project, SPIFFE/SPIRE-style.
+**G10 — Teach the web.** The docs, labs and curriculum of [§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum) are a first-class deliverable of the project, SPIFFE/SPIRE-style.
 
 ### 6.3 Non-goals (the standing boundary)
 
@@ -419,9 +419,9 @@ flowchart TB
 
 ### 7.2 The pedagogy rules
 
-- **Every rule example cites its wire anatomy.** A CEL rule on `request.headers` links to the header explainers (Module 1). The JA4 bot rule links to Module 2's fingerprint lesson. §13's ladder links to the rate-algorithm lesson (token bucket vs sliding window vs EWMA, with interactive fixtures).
+- **Every rule example cites its wire anatomy.** A CEL rule on `request.headers` links to the header explainers (Module 1). The JA4 bot rule links to Module 2's fingerprint lesson. [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)'s ladder links to the rate-algorithm lesson (token bucket vs sliding window vs EWMA, with interactive fixtures).
 
-- **Labs are runnable clusters,** not diagrams: `lab/` scenarios replay recorded adversarial traffic against live kind clusters. Module 1's smuggling corpus is exactly the differential corpus of §11.8.
+- **Labs are runnable clusters,** not diagrams: `lab/` scenarios replay recorded adversarial traffic against live kind clusters. Module 1's smuggling corpus is exactly the differential corpus of [§11 — Rule Engine and Detection](#11-rule-engine--detection).
 
 - **The product is the textbook:** when a rule fires, the verdict's trace metadata carries the module link (DX5). Developers read at incident time.
 
@@ -433,8 +433,8 @@ flowchart TB
 |------------|----|---------|
 | Five teaching modules (docs) | `docs/academy/` | modules 1, 3, 4 at rc3 |
 | Kind-lab scenarios + fixtures | `lab/` | modules 1, 3, 4 at rc3; modules 2, 5 shipped at the rc3 cut |
-| "Why did this block?" verdict-doc generator | engine | ties verdict → rule → module (§15 OTel schema) |
-| Adversarial corpora as teaching sets | `test/corpora/` | shared with §11.8 differential suite |
+| "Why did this block?" verdict-doc generator | engine | ties verdict → rule → module ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability) OTel schema) |
+| Adversarial corpora as teaching sets | `test/corpora/` | shared with [§11 — Rule Engine and Detection](#11-rule-engine--detection) differential suite |
 
 ## 8. Architecture
 
@@ -479,7 +479,7 @@ The stack is deliberately three deployables:
 
 - **`trishula-shield` (DaemonSet, privileged).** The loader attaches XDP at the NIC and TC at node/pod interfaces (cilium/ebpf Go loader, CO-RE objects). It owns the XDP shield, the flow classification and the kernel ban-table enforcement. It exports the ring buffer and the pinned maps. Host-network pod; no service port.
 
-- **`trishula-engine` (Deployment + Service).** The userspace WAF terminates the steering hop (plaintext from the gateway, or TLS it re-terminates itself in secondary mode). It runs the full ladder (§2.3) and forwards upstream. The engine scales horizontally. Each replica drains the co-located shield's ring buffer (verdicts are content-keyed, so per-flow affinity is unnecessary).
+- **`trishula-engine` (Deployment + Service).** The userspace WAF terminates the steering hop (plaintext from the gateway, or TLS it re-terminates itself in secondary mode). It runs the full ladder ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)) and forwards upstream. The engine scales horizontally. Each replica drains the co-located shield's ring buffer (verdicts are content-keyed, so per-flow affinity is unnecessary).
 
 - **`trishula-operator` (Deployment).** The operator watches CRDs. It compiles bundles (userspace + matcher DB + map values + ban thresholds) and rolls them via a signed bundle API. It manages the shadow lifecycle, exposes status Conditions and records FP-feedback telemetry.
 
@@ -488,13 +488,13 @@ The stack is deliberately three deployables:
 1. **Client → Gateway.** The gateway (reference: NGF) terminates TLS, applies edge policy, matches the `HTTPRoute`.
 2. **Gateway → Trishula Service.** Protected routes' `backendRefs` point at `trishula-engine`. The gateway health-checks the Service like any backend.
 3. **Trishula ingress hook (TC).** The same-node TC classifier tags the connection. It feeds cheap pre-connection metadata (SYN rate, ban-table hits, source reputation) into the engine.
-4. **Engine parse** → structured request view → **evaluation ladder** (§2.3). The parse path runs the conformance gate first ([TR-44](https://github.com/trishula-dev/trishula/blob/main/docs/design/protocol-conformance-verdict.md); TR-199). The gate rejects the h1 framing-ambiguity classes at the parse path. The classes: `Content-Length` + `Transfer-Encoding` together; duplicate `Content-Length` values (RFC 9112 [section 6.1](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.1), [section 6.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.3)). The reject resolves pre-CRS as the `block` verdict with a parse-layer rule id (`http1:framing-cl-te`, `http1:framing-dup-cl`). The corpus rows and the verdict cells pin it (`test/crs-differential`, the CRS differential parity gate below). The ladder walks in order:
+4. **Engine parse** → structured request view → **evaluation ladder** ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)). The parse path runs the conformance gate first ([TR-44](https://github.com/trishula-dev/trishula/blob/main/docs/design/protocol-conformance-verdict.md); TR-199). The gate rejects the h1 framing-ambiguity classes at the parse path. The classes: `Content-Length` + `Transfer-Encoding` together; duplicate `Content-Length` values (RFC 9112 [section 6.1](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.1), [section 6.3](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.3)). The reject resolves pre-CRS as the `block` verdict with a parse-layer rule id (`http1:framing-cl-te`, `http1:framing-dup-cl`). The corpus rows and the verdict cells pin it (`test/crs-differential`, the CRS differential parity gate below). The ladder walks in order:
 kernel-cached verdicts/bans (hit ≈ no-op); the compiled matcher (µs); full CRS evaluation; CEL rules;
 schema validation; bot scoring; rate/ban checks; ML scoring.
 It short-circuits on the first decisive verdict, by the policy's action precedence (`block > challenge > log > pass`). SecLang `matcaction` overrides stay preserved for imported rules.
-5. **Verdict.** allow: forward upstream (transparent proxy, preserving headers/metadata end to end — no endpoint-picking logic lives here). block: emit a local response (per-route configurable body; `429` for bans, with `Retry-After`). challenge: issue an evidence request (§13). log/shadow: mark and continue.
+5. **Verdict.** allow: forward upstream (transparent proxy, preserving headers/metadata end to end — no endpoint-picking logic lives here). block: emit a local response (per-route configurable body; `429` for bans, with `Retry-After`). challenge: issue an evidence request ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)). log/shadow: mark and continue.
 6. **Response path.** Response headers and bodies re-inspect on the response chain (CRS phase 4). Inspection is streaming-aware, with bounded chunk buffering. Exfiltration patterns are checked on chunk boundaries.
-7. **Telemetry.** One OTel span covers each request across all stages. Kernel counters export every tick. Every verdict carries rule IDs, phase and score ladder (§15).
+7. **Telemetry.** One OTel span covers each request across all stages. Kernel counters export every tick. Every verdict carries rule IDs, phase and score ladder ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)).
 
 ```mermaid
 sequenceDiagram
@@ -563,7 +563,7 @@ Trishula splits inspection by altitude:
 
 - **Userspace plane (engine):** unbounded parsing freedom (loops, allocs, regex, ML) in a language with an ecosystem (Go). Full HTTP reconstruction happens exactly once per request, here.
 
-The kernel deliberately does **not** do: full header walks, body parsing, regex evaluation or TLS. Two hard reasons stand. One is verifier boundedness. Loops and instruction budgets make real L7 parsing a tail-call-bound project, with poor maintenance economics[96][106][105]. The other is ciphertext: at the NIC, HTTP(S) payloads are TLS records[79]; decisive L7 analysis requires post-termination plaintext. The kernel plane still gets a *bounded* plaintext fast path (§9.6) on legs where the gateway already terminated TLS. It never depends on that path.
+The kernel deliberately does **not** do: full header walks, body parsing, regex evaluation or TLS. Two hard reasons stand. One is verifier boundedness. Loops and instruction budgets make real L7 parsing a tail-call-bound project, with poor maintenance economics[96][106][105]. The other is ciphertext: at the NIC, HTTP(S) payloads are TLS records[79]; decisive L7 analysis requires post-termination plaintext. The kernel plane still gets a *bounded* plaintext fast path ([§9 — eBPF Packet Path](#9-ebpf-packet-path)) on legs where the gateway already terminated TLS. It never depends on that path.
 
 ### 9.2 Hook inventory
 
@@ -591,17 +591,17 @@ TR-203 L1 (2026-10-25): the UDP/QUIC kernel abuse class ships at both hooks ([TR
 | `rate_windows` | per-CPU array + LRU | — | shield (SYN/req-rate EWMA per prefix — kernel-side rate accounting) |
 | `events` | ringbuf | 16 MiB/node | shield → (co-located engine or relay) |
 
-Cross-pod sharing: the shield pins maps on host BPFFS (`/sys/fs/bpf/trishula/`). Engine pods node-affined to shield nodes mount BPFFS read-write (hostPath). They open the pinned maps and ring directly — zero network hop for co-located engines. Non-co-located engines receive events via the shield's gRPC relay (sampled under load). **Verdict authority stays userspace.** The engine decides; the shield enforces (open question §20.3.3; the kernel stays decision-free).
+Cross-pod sharing: the shield pins maps on host BPFFS (`/sys/fs/bpf/trishula/`). Engine pods node-affined to shield nodes mount BPFFS read-write (hostPath). They open the pinned maps and ring directly — zero network hop for co-located engines. Non-co-located engines receive events via the shield's gRPC relay (sampled under load). **Verdict authority stays userspace.** The engine decides; the shield enforces (open question [§20 — Risks, Mitigations and Phasing](#20-risks-mitigations--phasing); the kernel stays decision-free).
 
 ### 9.4 Ring buffer sizing and backpressure
 
-Ring events carry a fixed 128B header + optional bounded slices (path hint, JA4-style fingerprint fields). Sizing: 16 MiB default. The relay samples (1/2^k) when consumers lag. An always-sampled high-priority class carries ban writes, cache hits and block decisions. The ring is never the payload path (§9.1). Loss is then a telemetry-quality issue, surfaced as `trishula_shield_ring_dropped_total`.
+Ring events carry a fixed 128B header + optional bounded slices (path hint, JA4-style fingerprint fields). Sizing: 16 MiB default. The relay samples (1/2^k) when consumers lag. An always-sampled high-priority class carries ban writes, cache hits and block decisions. The ring is never the payload path ([§9 — eBPF Packet Path](#9-ebpf-packet-path)). Loss is then a telemetry-quality issue, surfaced as `trishula_shield_ring_dropped_total`.
 
 TR-194 (2026-10-25): the stage-stamp bitmap grows the event wire to 208 bytes (+8 = 4.00%). The 16 MiB ring holds 80,659 records (from 83,886 at 200 bytes; −3.85%). The decoder reads both sizes; a landed record reads an all-absent bitmap.
 
 ### 9.5 Kernel-side rate accounting (feed §13)
 
-The shield keeps cheap per-source EWMA counters (`rate_windows`), sampled at XDP/TC. The signals: SYN rates, UDP rates and post-termination request-start rates on plaintext legs. The counters are *inputs* to the engine's ban algorithm (§13.3) and a *fast-path veto*. The engine writes a ban; the kernel enforces it without further userspace consultation. Kernel counters alone never issue a ban; they escalate evidence. A SYN-flood EWMA burst pre-scores the source for the engine's decision.
+The shield keeps cheap per-source EWMA counters (`rate_windows`), sampled at XDP/TC. The signals: SYN rates, UDP rates and post-termination request-start rates on plaintext legs. The counters are *inputs* to the engine's ban algorithm ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) and a *fast-path veto*. The engine writes a ban; the kernel enforces it without further userspace consultation. Kernel counters alone never issue a ban; they escalate evidence. A SYN-flood EWMA burst pre-scores the source for the engine's decision.
 
 ### 9.6 Plaintext fast path in kernel (bounded, honest)
 
@@ -612,7 +612,7 @@ After gateway termination, requests crossing engine-node veths are plaintext. Th
 - detect obvious anomalies (first-line oversize, missing version token, bare 0x00/CR in method, duplicate CL headers in the bounded window);
 - tag the event with a `fastpath` classification so the engine can skip redundant parsing for allow-listed prefixes.
 
-It cannot: walk all headers, parse bodies or evaluate regex. Every fast-path classification is advisory. The engine re-parses authoritatively. Kernel-vs-engine classification diffs feed the §11.8 parity gates.
+It cannot: walk all headers, parse bodies or evaluate regex. Every fast-path classification is advisory. The engine re-parses authoritatively. Kernel-vs-engine classification diffs feed the [§11 — Rule Engine and Detection](#11-rule-engine--detection) parity gates.
 
 ### 9.7 Visibility contracts per mode
 
@@ -620,11 +620,11 @@ It cannot: walk all headers, parse bodies or evaluate regex. Every fast-path cla
 |---------------|-------------|-------------|
 | Gateway-terminated (reference) | ciphertext + flow metadata | full plaintext |
 | Engine-terminated client QUIC (the opt-in h3 listener, TR-203 L3) | UDP ciphertext + flow metadata | full plaintext (the engine's own h3 view; the ladder serves the request) |
-| Plaintext north-south HTTP | full plaintext (fast path §9.6) | full plaintext |
+| Plaintext north-south HTTP | full plaintext (fast path [§9 — eBPF Packet Path](#9-ebpf-packet-path)) | full plaintext |
 | Re-encrypted engine→pool (secondary mode) | ciphertext | full plaintext (engine terminates the steering hop) |
 | kTLS/app-internal TLS (no proxy hop) | ciphertext + metadata | nothing — documented gap; optional uprobes restore visibility per workload |
 
-**TLS visibility without keys (posture):** eBPF cannot decrypt TLS without key custody. Record framing is visible; payload bytes are not. No kernel mechanism changes that. Two operating models follow. **Model A (kernel plaintext via kTLS handoff):** the scope is where Trishula owns TLS termination: the secondary mode (§6.3), or pod mTLS. The control plane performs the handshake and holds the session keys. It hands Tx/Rx crypto state to the kernel (`TLS_TX`/`TLS_RX` ULP). `strparser` + the socket layer then observe decrypted, message-delineated plaintext. The full fast path of §9.9 applies. The price is kernel-resident session keys. Threat model, blast radius and rotation sit in the §9.9 design-note gate. **Model B (no-key):** when termination is external to Trishula, kernel-side detection is metadata-only. The metadata plane carries the pre-encryption `ClientHello` (SNI, ALPN, JA3/JA4 fingerprint bytes). Certificate-chain metadata and TLS record framing (sizes, timing) feed behavioral and rate/ban policy. Header/body policies, CRS payload evaluation and positive-schema checks are unavailable in Model B. Enforcement is limited to connection- and fingerprint-level verdicts. Extracting keys from application memory out-of-band (SSLKEYLOGFILE-style harvesting) is an anti-pattern. It is explicitly out of design scope.
+**TLS visibility without keys (posture):** eBPF cannot decrypt TLS without key custody. Record framing is visible; payload bytes are not. No kernel mechanism changes that. Two operating models follow. **Model A (kernel plaintext via kTLS handoff):** the scope is where Trishula owns TLS termination: the secondary mode ([§6 — Vision, Goals, Non-Goals](#6-vision-goals-non-goals)), or pod mTLS. The control plane performs the handshake and holds the session keys. It hands Tx/Rx crypto state to the kernel (`TLS_TX`/`TLS_RX` ULP). `strparser` + the socket layer then observe decrypted, message-delineated plaintext. The full fast path of [§9 — eBPF Packet Path](#9-ebpf-packet-path) applies. The price is kernel-resident session keys. Threat model, blast radius and rotation sit in the [§9 — eBPF Packet Path](#9-ebpf-packet-path) design-note gate. **Model B (no-key):** when termination is external to Trishula, kernel-side detection is metadata-only. The metadata plane carries the pre-encryption `ClientHello` (SNI, ALPN, JA3/JA4 fingerprint bytes). Certificate-chain metadata and TLS record framing (sizes, timing) feed behavioral and rate/ban policy. Header/body policies, CRS payload evaluation and positive-schema checks are unavailable in Model B. Enforcement is limited to connection- and fingerprint-level verdicts. Extracting keys from application memory out-of-band (SSLKEYLOGFILE-style harvesting) is an anti-pattern. It is explicitly out of design scope.
 
 ### 9.8 Go-side stack choices
 
@@ -633,7 +633,7 @@ It cannot: walk all headers, parse bodies or evaluate regex. Every fast-path cla
 
 ### 9.9 Socket-plane L7 fast path (a tracked evaluation; no runtime commitment)
 
-The §9.1 principle keeps the kernel decision-free. A complementary option sits one altitude up, at the socket layer. The stack already provides TCP reassembly and TLS record processing there. This subsection specifies the tracked evaluation: what could be offloaded, under which constraints, and what it must not claim.
+The [§9 — eBPF Packet Path](#9-ebpf-packet-path) principle keeps the kernel decision-free. A complementary option sits one altitude up, at the socket layer. The stack already provides TCP reassembly and TLS record processing there. This subsection specifies the tracked evaluation: what could be offloaded, under which constraints, and what it must not claim.
 
 **Mechanism (precedent: Beeline synthesis):** the mechanism attaches data planes at `SK_SKB` (ingress/egress) and `SK_MSG` (local). `strparser` delineates the application-layer messages. kTLS handoff (Model A, above) supplies decrypted plaintext where termination is Trishula-owned. Policies are synthesized into per-policy `Parse–Match–Action` eBPF programs. The pieces:
 DFA-based header extraction into a bounded header vector; compiled `if`-chain matching;
@@ -645,13 +645,13 @@ a small action-template library (`compare`, `read/write`, `en/decode`, `en/decry
 - header mutation
 - route marking and telemetry counters
 
-Every class is already named in §11's ladder; every class is header-class and body-free. CRS/Coraza body evaluation is *never* kernel work. The fast path is an enforcement layer for header-class policies, not a kernel WAF.
+Every class is already named in [§11 — Rule Engine and Detection](#11-rule-engine--detection)'s ladder; every class is header-class and body-free. CRS/Coraza body evaluation is *never* kernel work. The fast path is an enforcement layer for header-class policies, not a kernel WAF.
 
-**Architecture integration:** the fast path consumes the same single compiled bundle (§8.1.2). A `WAFPolicy` subset compiles to policy-specific eBPF templates. The rest routes transparently to the engine slow path.
-The altitude fails open: a parse error or match miss forwards. The fast path never silently drops on its own failure. Verdict/ban state shares the §9.3 maps, so XDP and socket planes enforce one verdict authority. The kernel-module dependency is a gate. Hash/encode helpers are absent from the eBPF runtime on current kernels (upstream kfunc coverage is evolving). A minimal out-of-tree module is the interim precedent, with its own supply-chain and verifier-CI cost. The design note decides adopt, adapt or skip.
+**Architecture integration:** the fast path consumes the same single compiled bundle ([§8 — Architecture](#8-architecture)). A `WAFPolicy` subset compiles to policy-specific eBPF templates. The rest routes transparently to the engine slow path.
+The altitude fails open: a parse error or match miss forwards. The fast path never silently drops on its own failure. Verdict/ban state shares the [§9 — eBPF Packet Path](#9-ebpf-packet-path) maps, so XDP and socket planes enforce one verdict authority. The kernel-module dependency is a gate. Hash/encode helpers are absent from the eBPF runtime on current kernels (upstream kfunc coverage is evolving). A minimal out-of-tree module is the interim precedent, with its own supply-chain and verifier-CI cost. The design note decides adopt, adapt or skip.
 
 **Recorded constraints:** HTTP/2 requires the header cache disabled on workloads (Huffman coding stays supported). Stream-wise routing falls to the control plane for frames with ambiguous destinations (push promise, connection-wide flow control). Non-event-driven policies (health checking) and body (de)compression classes route to the slow path. HTTP/3/QUIC is out of scope with the rest of the kernel-side HTTP/3 posture (Appendix A).
-- All kernel numbers (Mpps-class XDP figures, ring latency) trace to Appendix C sources[60][75][72]. Internal budgets are targets pending PoC validation (§17).
+- All kernel numbers (Mpps-class XDP figures, ring latency) trace to Appendix C sources[60][75][72]. Internal budgets are targets pending PoC validation ([§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan)).
 
 ## 10. Gateway API Integration — NGF Reference Deployment
 
@@ -664,7 +664,7 @@ The reference deployment must be all-OSS, with no exotic component in the path. 
 - documented integrations for the 2 patterns Trishula composes with. Pattern 1: security stages attached to routes (the WAF-for-NGINX policy attachment pattern, `securityLogs` pipelines)[254][301]. Pattern 2: the Gateway API Inference Extension (EPP) for model-pool steering[39];
 - a documentation style (per-feature how-tos with manifests) that Trishula's own reference docs follow. Developers copy-edit instead of translate.
 
-Trishula requires **no NGF-specific features** for the core contract: everything below is conformant Gateway API. NGF is where the contract is proven, versioned and gate-guarded. The same manifests run on other conformant data planes (§10.5).
+Trishula requires **no NGF-specific features** for the core contract: everything below is conformant Gateway API. NGF is where the contract is proven, versioned and gate-guarded. The same manifests run on other conformant data planes ([§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment)).
 
 ### 10.2 The contract: Trishula as a Gateway API citizen
 
@@ -707,10 +707,10 @@ spec:
 
 Contract terms, each CI-tested against NGF[39][249]:
 
-1. **Steering:** the gateway steers to `trishula-engine` as it would to any Service — weighted `backendRefs`, header matches and canary weights. Trishula never selects endpoints. (In the reference topology the engine forwards to the pool Service. Pools on the Inference Extension keep their EPP machinery downstream of the engine — §10.4.)
+1. **Steering:** the gateway steers to `trishula-engine` as it would to any Service — weighted `backendRefs`, header matches and canary weights. Trishula never selects endpoints. (In the reference topology the engine forwards to the pool Service. Pools on the Inference Extension keep their EPP machinery downstream of the engine — [§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment).)
 2. **Health:** engine readiness tracks the current bundle load state (not process liveness). Unhealthy replicas leave the Service's endpoints. The gateway's endpoint tracking removes them from rotation automatically.
 3. **Failure semantics per route:** `failOpen` (engine down → the gateway routes direct to the pool via the weight-0 fallback `backendRef`) or `failClose` (drop). One vocabulary spans the path, on the EPP contract's FailOpen/FailClose[41][43].
-4. **Protocols:** h2c engine ingress (`appProtocol: kubernetes.io/h2c`); gRPC framing recognized. TLS termination is gateway-owned (listener `tls.mode: Terminate`), so the engine sees plaintext (§9.7).
+4. **Protocols:** h2c engine ingress (`appProtocol: kubernetes.io/h2c`); gRPC framing recognized. TLS termination is gateway-owned (listener `tls.mode: Terminate`), so the engine sees plaintext ([§9 — eBPF Packet Path](#9-ebpf-packet-path)).
 5. **Binding:** policy attaches via the HTTPRoute annotation `trishula.security/policy: <name>`, or via namespace-scoped `WAFPolicy.routeSelectors` — most-specific wins. `Bound`/`UnresolvedRef` Conditions in CR status mirror the Gateway API conventions.
 
 ### 10.3 The reference walkthrough (the lab every claim is proven in)
@@ -750,8 +750,8 @@ The lab proves, in CI:
 
 ### 10.4 Beyond the proxy hop: ext_proc (v2) and the Inference Extension
 
-- - **ext_proc stage (a later stage, feature-gated).** Envoy-family data planes (Envoy Gateway, kgateway, Istio/agentgateway) can call out to an `ExternalProcessor`. Trishula's engine ships this server from the rc1 cut (one binary, two transports). Ext_proc-capable estates get a **no-proxy-hop** WAF. Headers and body chunks arrive as gRPC frames. The engine returns verdicts, mutations and dynamic metadata. The wire contract is fixed in §19.1. NGF is the reference for Variant A today; ext_proc estates activate the stage with the same engine.
-- **Inference Extension ordering.** On EPP-enabled routes (NGF + GIE integration[39]), EPP runs as its own ext_proc stage alongside the gateway. Filter ordering (WAF before/after EPP) is per-gateway configuration, not standardized upstream. The operator emits the ordering snippet per estate. WAF-before-EPP spares EPP/queue capacity on block. EPP-before-WAF lets verdicts use the selected-endpoint class as policy input. Either order leaves `x-gateway-destination-endpoint` metadata untouched: the WAF writes its own metadata namespace, never EPP's (§19 ext_proc contract).
+- - **ext_proc stage (a later stage, feature-gated).** Envoy-family data planes (Envoy Gateway, kgateway, Istio/agentgateway) can call out to an `ExternalProcessor`. Trishula's engine ships this server from the rc1 cut (one binary, two transports). Ext_proc-capable estates get a **no-proxy-hop** WAF. Headers and body chunks arrive as gRPC frames. The engine returns verdicts, mutations and dynamic metadata. The wire contract is fixed in [§19 — Reference Implementation](#19-reference-implementation). NGF is the reference for Variant A today; ext_proc estates activate the stage with the same engine.
+- **Inference Extension ordering.** On EPP-enabled routes (NGF + GIE integration[39]), EPP runs as its own ext_proc stage alongside the gateway. Filter ordering (WAF before/after EPP) is per-gateway configuration, not standardized upstream. The operator emits the ordering snippet per estate. WAF-before-EPP spares EPP/queue capacity on block. EPP-before-WAF lets verdicts use the selected-endpoint class as policy input. Either order leaves `x-gateway-destination-endpoint` metadata untouched: the WAF writes its own metadata namespace, never EPP's ([§19 — Reference Implementation](#19-reference-implementation) ext_proc contract).
 
 - **What this does not change:** steering stays gateway-owned in every variant. Trishula never selects endpoints.
 
@@ -775,7 +775,7 @@ The shield carries the portability guarantee. Even where a gateway feature is mi
 
 ### 11.1 The ladder and its compiling sources
 
-The evaluation ladder of §2.3 is compiled from four authoring surfaces through one operator:
+The evaluation ladder of [§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions) is compiled from four authoring surfaces through one operator:
 
 ```mermaid
 flowchart TB
@@ -799,10 +799,10 @@ flowchart TB
 
 ### 11.2 CRS: the correctness baseline
 
-- CRS 4.x imports as first-class `RuleSet.source` (bundle + paranoia level + per-rule exclusions)[139][141][178]. SecLang is parsed by the embedded Coraza-compatible evaluator[134][133]. CRS parity is a CI gate (§11.8), not an aspiration.
+- CRS 4.x imports as first-class `RuleSet.source` (bundle + paranoia level + per-rule exclusions)[139][141][178]. SecLang is parsed by the embedded Coraza-compatible evaluator[134][133]. CRS parity is a CI gate ([§11 — Rule Engine and Detection](#11-rule-engine--detection)), not an aspiration.
 - **Why borrow CRS:** community-maintained coverage for OWASP Top-10 classes, PL1–PL4 tuning vocabulary and the exclusion ecosystem[142][171][132]. A new corpus costs years of FP tuning.[322]
 
-- **Why CRS alone is not enough:** regex-chain cost at scale; no positive-security model; no bot/rate/ban semantics; no AI-class detection.[161][162][159] CRS gives coverage; Trishula adds speed (§11.4) and altitude (§2.3).
+- **Why CRS alone is not enough:** regex-chain cost at scale; no positive-security model; no bot/rate/ban semantics; no AI-class detection.[161][162][159] CRS gives coverage; Trishula adds speed ([§11 — Rule Engine and Detection](#11-rule-engine--detection)) and altitude ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)).
 
 ### 11.3 CEL as the developer-facing DSL
 
@@ -855,16 +855,16 @@ path.matches("/orders/*") &&
 
 ### 11.4 The compiled fast path: Vectorscan matcher
 
-The hot subset of CRS + CEL patterns compiles to a Vectorscan DB (open-source Hyperscan-family; x86/ARM/POWER[173][128]; Suricata-backed[172]). One scan covers the pattern set, block and streaming mode over reassembled bodies.[136][129] **Differential gate:** the gate shadow-evaluates matcher verdicts against the reference evaluator on 100% of traffic. Divergence demotes the pattern to reference-path-only (self-healing parity; §11.8). The memory budget is validated in §17.2 (R2b).
+The hot subset of CRS + CEL patterns compiles to a Vectorscan DB (open-source Hyperscan-family; x86/ARM/POWER[173][128]; Suricata-backed[172]). One scan covers the pattern set, block and streaming mode over reassembled bodies.[136][129] **Differential gate:** the gate shadow-evaluates matcher verdicts against the reference evaluator on 100% of traffic. Divergence demotes the pattern to reference-path-only (self-healing parity; [§11 — Rule Engine and Detection](#11-rule-engine--detection)). The memory budget is validated in [§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) (R2b).
 
 ### 11.5 Positive security (schema) and API discovery
 
 - `APISpec` CRs wrap OpenAPI 3.1 docs per (host, route-prefix): paths, methods, params, content types, field types, lengths, required and patterns → compiled validators.
-- **Enforce mode:** unmatched path/method → block. Param type/length/pattern violations → block, with per-field telemetry. This is the tier-1 commercial feature the OSS field rarely ships (§4).
+- **Enforce mode:** unmatched path/method → block. Param type/length/pattern violations → block, with per-field telemetry. This is the tier-1 commercial feature the OSS field rarely ships ([§4 — Related Work — What We Borrow, Where We Sit](#4-related-work--what-we-borrow-where-we-sit)).
 
 - **Learn mode:** discovery builds the spec from live traffic (endpoint extraction, JSON-schema inference with cardinality tracking) and emits CR diffs. Drift telemetry reads the live-vs-reviewed divergence.
 
-- Response-side schema (exfiltration guard): a later slice (§20.2).
+- Response-side schema (exfiltration guard): a later slice ([§20 — Risks, Mitigations and Phasing](#20-risks-mitigations--phasing)).
 
 ### 11.6 Bot detection & anti-automation (detail in §12)
 
@@ -884,7 +884,7 @@ stateDiagram-v2
 
 *Figure 10. Shadow-first lifecycle; promotion requires evidence, never a dry `apply`.*
 
-`kubectl apply` → operator compile → signed bundle distribution → per-replica atomic swap (double-buffered matcher DB + evaluator chain) → CR status Conditions. The time-to-enforce target is 5 s (§17 gate).
+`kubectl apply` → operator compile → signed bundle distribution → per-replica atomic swap (double-buffered matcher DB + evaluator chain) → CR status Conditions. The time-to-enforce target is 5 s ([§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) gate).
 
 ### 11.8 CRS differential parity gate
 
@@ -927,7 +927,7 @@ The corpus carries a third class on top: the **illegal-request rows**. The h1 fr
 
 ## 12. Bot Defense & Anti-Automation
 
-Bots are the workload most HTTP security products still treat as a signature problem. Trishula treats bot detection as **evidence accumulation**. Three independent detector families contribute to one per-source bot score. The score feeds both inline decisions and the ban engine (§13).
+Bots are the workload most HTTP security products still treat as a signature problem. Trishula treats bot detection as **evidence accumulation**. Three independent detector families contribute to one per-source bot score. The score feeds both inline decisions and the ban engine ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)).
 
 ### 12.1 Detector families
 
@@ -935,7 +935,7 @@ Bots are the workload most HTTP security products still treat as a signature pro
 |--------|--------|-----------|----------------------|
 | **TLS fingerprinting** | JA4/JA4S of the client handshake[197][F-ja4] | computed at the termination hop (gateway) and passed as metadata, or engine-computed when the engine terminates; matched against known-tooling DB | userspace, µs-class |
 | **Header-plane fingerprints** | header order, casing, value entropy, HTTP-version quirks | ordered-hash comparison against browser/tooling profiles; detects curl/python/bot-framework masquerades | userspace, µs-class |
-| **Behavioral** | request pacing, path-traversal graphs, session continuity, auth-failure ratios, endpoint-uniqueness | per-source sliding windows (§13.2 counters) + session-scoped aggregates | kernel counters → userspace scoring |
+| **Behavioral** | request pacing, path-traversal graphs, session continuity, auth-failure ratios, endpoint-uniqueness | per-source sliding windows ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) counters) + session-scoped aggregates | kernel counters → userspace scoring |
 
 Each detector emits `(detector_id, confidence, evidence_ref)` — never a bare boolean. The merge rule is configurable per `WAFPolicy`. A consensus of ≥2 families triggers action. A single-detector match logs and scores.
 
@@ -960,14 +960,14 @@ flowchart LR
 
 - **Challenges:** the `challenge` verdict action carries the evidence-of-work mechanism. The mechanism: evidence-of-work via a signed redirect token. No third-party CAPTCHA sits in the default path. A pluggable interface serves estates that run one. TR-197 ships the token: the engine answers a challenge verdict with `429` + `Location: /__trishula/challenge?token=...` (HMAC-SHA256, 10-minute TTL, one-shot replay window; `-challenge-key` configures the key). Without a key the verdict refuses deterministically (`403`, no redirect). The redirect hop issues the evidence-of-work probe: a signed problem (a salt, a 16-bit difficulty), and the solve consumes both tokens once and mints the pass grant (a short-lived cookie bound to the original path). The pass-granted request forwards; the missing or failed proof bounces (`403`) and the bot stays on the wall.
 
-- **Credential-stuffing posture:** auth-endpoint failure ratios + JA4 heterogeneity + velocity → high ban scores. The posture pairs with per-identity (not just per-IP) rate keys where JWT identity exists (§13.2).
+- **Credential-stuffing posture:** auth-endpoint failure ratios + JA4 heterogeneity + velocity → high ban scores. The posture pairs with per-identity (not just per-IP) rate keys where JWT identity exists ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)).
 
 - **UDP/QUIC ban path (TR-203 L1, issues #242/#264):** one live ban row drops the UDP flows at [both kernel hooks](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory). The row stays live while its `until_ts` runs ahead of the kernel clock. Expiry re-opens the walk ([the ban algorithm](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#133-the-ban-algorithm-scoredwindowban-v1-specified)). The stale row waits for the LRU's lazy eviction. The counters count and drop; they never issue a ban ([the rate accounting](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#95-kernel-side-rate-accounting-feed-13)).
 
 ### 12.3 Honest limits
 
-- TLS fingerprints are forgeable by a sufficiently motivated attacker (JA4 is a *cost raiser*, not identity);[F-ja4] header fingerprints are similar. The design assumes adversaries adapt. Behavioral windows (§13) are the harder-to-forge altitude: the kernel observes them, not the client.
-- Fingerprint DBs decay (library versions change). The known-tooling matching set ships as a digest-pinned feed CR on the §16.6 upgrade cadence, with nothing hardcoded.
+- TLS fingerprints are forgeable by a sufficiently motivated attacker (JA4 is a *cost raiser*, not identity);[F-ja4] header fingerprints are similar. The design assumes adversaries adapt. Behavioral windows ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) are the harder-to-forge altitude: the kernel observes them, not the client.
+- Fingerprint DBs decay (library versions change). The known-tooling matching set ships as a digest-pinned feed CR on the [§16 — Kubernetes Deployment Model and Operations](#16-kubernetes-deployment-model--operations) upgrade cadence, with nothing hardcoded.
 
 ## 13. Rate Limiting, DoS Response & Temporary Bans
 
@@ -983,8 +983,8 @@ A rate limit answers "too fast, slow down". A temporary ban answers "the source 
 |-----------|----------|-----------|-------|
 | **Token bucket** | steady-state per-route budgets | refill rate r, burst b; reject when empty | the default for API quotas; matches NGINX/Envoy semantics[149][F-ngxrl] |
 | **Sliding window** | burst-sensitive endpoints | exact windowed count over k samples; no boundary spike | anti-brute-force on auth endpoints |
-| **EWMA rate** | behavioral DoS signals | exponentially weighted arrival rate per source | kernel-side `rate_windows` already produce these (§9.5); cheap and smooth |
-| **Score ladder** | the ban decision itself | weighted event scores in a sliding findtime window | §13.3 — the fail2ban translation |
+| **EWMA rate** | behavioral DoS signals | exponentially weighted arrival rate per source | kernel-side `rate_windows` already produce these ([§9 — eBPF Packet Path](#9-ebpf-packet-path)); cheap and smooth |
+| **Score ladder** | the ban decision itself | weighted event scores in a sliding findtime window | [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) — the fail2ban translation |
 
 Rate keys are CRD-composable: source IP (default), IP+route-class, JWT `sub`/`client_id` when identity exists, or the JA4 cluster. Keys compose: a route may limit per-IP *and* per-identity simultaneously.
 
@@ -1027,11 +1027,11 @@ Prefix escalation (opt-in, default off — collateral risk gate):
     (the bansubnet idea[147], gated behind a threshold that makes accidents rare)
 ```
 
-- **Shadow-first:** `BanPolicy.mode: shadow` computes and emits ban verdicts (metrics + logs) *without* enforcement. Promotion requires the same evidence gate as rules (§11.7). A new route reaches its thresholds by evidence this way — no folklore tuning.
+- **Shadow-first:** `BanPolicy.mode: shadow` computes and emits ban verdicts (metrics + logs) *without* enforcement. Promotion requires the same evidence gate as rules ([§11 — Rule Engine and Detection](#11-rule-engine--detection)). A new route reaches its thresholds by evidence this way — no folklore tuning.
 
-- **Kernel enforcement:** the engine writes ACTIVE_BAN keys into the `ban_table` map (§9.3) with expiry. XDP/TC drops (or tarpits) without consulting userspace. Ban writes use the always-sampled high-priority ring class (§9.4).
+- **Kernel enforcement:** the engine writes ACTIVE_BAN keys into the `ban_table` map ([§9 — eBPF Packet Path](#9-ebpf-packet-path)) with expiry. XDP/TC drops (or tarpits) without consulting userspace. Ban writes use the always-sampled high-priority ring class ([§9 — eBPF Packet Path](#9-ebpf-packet-path)).
 
-- **What the kernel never does:** compute scores. The kernel is decision-free (verifier-bounded, audit-simple). It applies the verdicts it is given (§9.5).
+- **What the kernel never does:** compute scores. The kernel is decision-free (verifier-bounded, audit-simple). It applies the verdicts it is given ([§9 — eBPF Packet Path](#9-ebpf-packet-path)).
 
 ### 13.4 Enforcement actions by tier
 
@@ -1041,14 +1041,14 @@ Prefix escalation (opt-in, default off — collateral risk gate):
 | L1 rate | rate-window breach | throttle | `429` + `Retry-After`[F-rfc9110] |
 | L2 ban | score ≥ T | temporary drop at kernel + `429` mirror at app layer | connection drop / `429` + `Retry-After` |
 | L3 tarpit | flood-class (kernel EWMA) | kernel tarpit/drop at XDP | connection timeout |
-| L4 prefix | §13.3 escalation | prefix-level XDP drop | drop |
+| L4 prefix | [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) escalation | prefix-level XDP drop | drop |
 
 `Retry-After` is always present on any 429 Trishula emits. This is a deliberate developer-experience signature (DX5). The rate-limited client sees when to retry, from the component that rate-limited it.
 
 ### 13.5 Observability of bans (first-class)
 
 - `trishula_ban_active{tier,key_class}` gauge; `trishula_ban_total{tier,reason,action}` counter; `trishula_ban_score` histogram per key class.
-- Every ban decision emits an **OTLP log record** (§15): key, score trajectory (the contributing events with weights), trigger rule refs, until and tier. The analyst reads *why* without replaying anything.
+- Every ban decision emits an **OTLP log record** ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)): key, score trajectory (the contributing events with weights), trigger rule refs, until and tier. The analyst reads *why* without replaying anything.
 - Ban table state is exportable (`trishulactl ban list --output json`) — CRD-adjacent debuggability, no console.
 
 ### 13.6 Unban and override
@@ -1078,17 +1078,17 @@ flowchart TB
 
 *Figure 13. Division of labor: kernel counts and drops; the engine scores and decides; bans feed back kernel-ward.*
 
-- **L3/L4 floods:** shield XDP tarpits/drops (§9.2), independent of any policy. This layer is fail-open by default (a shield bug must never take the path down; R7 discipline).
+- **L3/L4 floods:** shield XDP tarpits/drops ([§9 — eBPF Packet Path](#9-ebpf-packet-path)), independent of any policy. This layer is fail-open by default (a shield bug must never take the path down; R7 discipline).
 
-- **Slowloris / connection starvation:** kernel `flow_stats` (§9.3) feed the engine's behavioral detector; the response is L2/L3 bans. A per-request WAF cannot win this fight; a flow-keyed kernel counter can. The shield runner (`cmd/shield`, TR-195) runs the loop automatically: it reads the pinned `flow_stats` map, forms the detector cues with the measured signature (`segs`, `bytes/seg`, `span`), ingests them into the scored ban path, and the enforcer publishes the kernel row. The evidence record carries the signature verbatim (`osig`): the map read, the evidence row and the kernel drop state the same measured facts. The verdict pipeline emits each would-ban as a `trishula.ban` record, and the `verdict.dos.sig` attribute carries the signature when the verdict holds one. The engine host emits one verdict signal set per consult decision; a ban decision carries `verdict.dos.sig` with class `manual-rule` and the request path.
+- **Slowloris / connection starvation:** kernel `flow_stats` ([§9 — eBPF Packet Path](#9-ebpf-packet-path)) feed the engine's behavioral detector; the response is L2/L3 bans. A per-request WAF cannot win this fight; a flow-keyed kernel counter can. The shield runner (`cmd/shield`, TR-195) runs the loop automatically: it reads the pinned `flow_stats` map, forms the detector cues with the measured signature (`segs`, `bytes/seg`, `span`), ingests them into the scored ban path, and the enforcer publishes the kernel row. The evidence record carries the signature verbatim (`osig`): the map read, the evidence row and the kernel drop state the same measured facts. The verdict pipeline emits each would-ban as a `trishula.ban` record, and the `verdict.dos.sig` attribute carries the signature when the verdict holds one. The engine host emits one verdict signal set per consult decision; a ban decision carries `verdict.dos.sig` with class `manual-rule` and the request path.
 
 - **Manual bans:** operators can ban directly with a CEL rule (`action: ban` in a rule pack); the engine emits the would-ban record on the same enforcer path (TR-195, issue #237).
 
 - **h2 rapid-reset shape:** the engine parser reads stream-reset ratios per connection; it flags `tx.flags.rapid_reset_suspect`, scores and (on confirmation) bans.
 
-- **Application-layer request floods:** §13.2 algorithms + ban ladder.
+- **Application-layer request floods:** [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) algorithms + ban ladder.
 
-- **Oversized/malformed:** parser admission caps (§17.2 R-DoS) — 413/400 fast, with no resource asymmetry.
+- **Oversized/malformed:** parser admission caps ([§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) R-DoS) — 413/400 fast, with no resource asymmetry.
 
 - **What Trishula does not do:** BGP-grade volumetric defense belongs to the upstream network. Trishula makes the *first node in the cluster* a bad target, not the last hop on the public internet.
 
@@ -1134,17 +1134,17 @@ flowchart LR
     T2 -->|"writes back"| KERNELM["kernel maps<br/>(verdict_cache / ban_table)"]
 ```
 
-*Figure 14. Feature views are versioned artifacts; verdicts backfill kernel caches — including ban tables, closing the loop with §13.*
+*Figure 14. Feature views are versioned artifacts; verdicts backfill kernel caches — including ban tables, closing the loop with [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans).*
 
 1. **FeatureView v1 (stable, version-tagged):** a per-request vector. The fields:
 method/path-class one-hots and body-size buckets; entropy and char-class stats; param counts and type
 hashes; decoded-layer indicators and `src_rep` fields; fingerprint fields (JA4 hash, header-order
 simhash); session-window aggregates and rate-window values.
-eBPF contributes cheap counters (§9.5); the parser contributes payload features. Precedent: a hybrid eBPF/ML IDS. Kernel-extracted flow features travel via ringbuf to a userspace ensemble. Verdicts write back to the kernel maps. End-to-end median: 1.4 ms on one core.[222]
+eBPF contributes cheap counters ([§9 — eBPF Packet Path](#9-ebpf-packet-path)); the parser contributes payload features. Precedent: a hybrid eBPF/ML IDS. Kernel-extracted flow features travel via ringbuf to a userspace ensemble. Verdicts write back to the kernel maps. End-to-end median: 1.4 ms on one core.[222]
 2. **Inline tier (T1) budget:** ONNX Runtime CPU; tree/linear models on tabular features are µs-class.[215][216] BERT-class transformers are out of the inline budget (BERT-base CPU p50 ≈ 42 ms)[228]. The design instead cascades — cheap-first, then escalate (literature: near-transformer accuracy at ~0.1 ms effective average[216]).
 3. **Escalation tier (T3):** a Triton pod[242][244] for suspicious-band traffic only. Synchronous only when the route budget allows; otherwise async with verdict-cache backfill. GPU sharing rides MIG slices for SLO isolation where GPUs exist.[224][225]
-4. **LLM judge (T4):** always async and suspicious-only, with verdicts cached (TTL 24 h default). The judge model and prompt pin as supply-chain artifacts. Heterogeneous judges improve robustness; the judge is itself an attack surface (surrogate-transfer and poisoning results[217][218][219]). Oracle access is rate-limited (§13), and verdicts are never LLM-only.
-5. **Verdict cache (T2):** a userspace LRU keyed on the normalized request signature, TTL + model-version tag. High-confidence block verdicts **and ban scores** write back to kernel maps → repeat enforcement at line rate (§13.3 loop closure).
+4. **LLM judge (T4):** always async and suspicious-only, with verdicts cached (TTL 24 h default). The judge model and prompt pin as supply-chain artifacts. Heterogeneous judges improve robustness; the judge is itself an attack surface (surrogate-transfer and poisoning results[217][218][219]). Oracle access is rate-limited ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)), and verdicts are never LLM-only.
+5. **Verdict cache (T2):** a userspace LRU keyed on the normalized request signature, TTL + model-version tag. High-confidence block verdicts **and ban scores** write back to kernel maps → repeat enforcement at line rate ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) loop closure).
 6. **Learning lifecycle (per asset):** `learn` → `shadow` → `enforce-high-confidence` → `enforce-full`. Promotion gates: sample volume, convergence and a shadow FP at or under budget. Precedent: open-appsec's lifecycle, minus its central-plane coupling[239][201]. SafeLine's audit/balance/strict modes[202] inform the knob surface.
 7. **Drift as security telemetry:** prediction-drift monitoring watches per-endpoint verdict rates. The watch doubles as an **evasion canary** (a rise in suspicious-but-allowed is often probing). PSI-class alerting uses rolling reference windows. Retraining gates off confirmed drift, not raw alerts.[243]
 
@@ -1168,8 +1168,8 @@ eBPF contributes cheap counters (§9.5); the parser contributes payload features
 | Signal | What Trishula emits | Key correlation |
 |--------|--------------------|-----------------|
 | **Traces** | one server span per request at the engine (stages: parse → ladder S0–S7 → verdict → forward); shield events attach as span links/attributes; upstream forwarded with propagation headers preserved | `trace_id` = the request's identity end-to-end (gateway sets it; engine never strips) |
-| **Metrics** | per-rule match counters, per-phase latency histograms, ring depth/drops, cache hit rates, ban gauges/counters (§13.5), ML tier latencies + verdict distributions, schema-drift counters, exclusion hit counts | exemplars carry `trace_id` → jump from dashboard to trace |
-| **Logs (OTLP)** | structured verdict log records: verdict, rule IDs, plain-language reason (DX5), score ladder snapshot, ban evidence blocks (§13.5), body samples only under `debugBodies` CRD flag with redaction always on | every record carries `trace_id` + `rule_id`; the ban record carries the full score trajectory |
+| **Metrics** | per-rule match counters, per-phase latency histograms, ring depth/drops, cache hit rates, ban gauges/counters ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)), ML tier latencies + verdict distributions, schema-drift counters, exclusion hit counts | exemplars carry `trace_id` → jump from dashboard to trace |
+| **Logs (OTLP)** | structured verdict log records: verdict, rule IDs, plain-language reason (DX5), score ladder snapshot, ban evidence blocks ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)), body samples only under `debugBodies` CRD flag with redaction always on | every record carries `trace_id` + `rule_id`; the ban record carries the full score trajectory |
 
 ### 15.2 The verdict record (log-body schema, versioned)
 
@@ -1196,7 +1196,7 @@ eBPF contributes cheap counters (§9.5); the parser contributes payload features
 }
 ```
 
-`doc_ref` is the teach-the-web hook (§7.2): every machine verdict points at the human explanation of the mechanism that fired it.
+`doc_ref` is the teach-the-web hook ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)): every machine verdict points at the human explanation of the mechanism that fired it.
 
 The stage-stamp vocabulary follows the verdict record at [docs/design/stage-stamps-verdict.md](design/stage-stamps-verdict.md).
 
@@ -1254,7 +1254,7 @@ The shield exports this counter set:
 ### 15.4 Dashboards & redaction
 
 - Grafana pack ships in-repo per route class: verdict mix, altitude hit-rates (kernel/matcher/evaluator/ML), FP-rate deltas, ring health, ban ledger trends, ML latencies.
-- **Redaction is structural:** the pipeline drops header values carrying `authorization`/`cookie`/token-shaped strings at emission. Body bytes never leave the pod unless `debugBodies: true` is set per policy *and* a purpose annotation is present. OTel exporters get the same treatment as logs (§18.3).
+- **Redaction is structural:** the pipeline drops header values carrying `authorization`/`cookie`/token-shaped strings at emission. Body bytes never leave the pod unless `debugBodies: true` is set per policy *and* a purpose annotation is present. OTel exporters get the same treatment as logs ([§18 — Threat Model of Trishula Itself](#18-threat-model-of-trishula-itself)).
 
 - Every record's schema is versioned (`trishula.verdict.v2`). Backends pin and migrate explicitly; scraping and guessing are out.
 
@@ -1278,7 +1278,7 @@ The shield exports this counter set:
 
 - **`RuleSet`** (namespaced): CRS bundle refs (version, paranoia, exclusions), CEL custom rules, compiled-pattern subsets.
 
-- **`BanPolicy`** (namespaced): §13 constants (findtime/threshold/bantime/k/max_bantime), weight table, rate-algorithm selection per route class, mode (shadow/enforce), prefix-escalation gate.
+- **`BanPolicy`** (namespaced): [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) constants (findtime/threshold/bantime/k/max_bantime), weight table, rate-algorithm selection per route class, mode (shadow/enforce), prefix-escalation gate.
 
 - **`MLModel`** (namespaced): digest-pinned model refs, tier, mode, thresholds.
 
@@ -1288,7 +1288,7 @@ The shield exports this counter set:
 
 - **Shield:** one pinned core per NIC RX queue in flood-heavy deployments. The measured envelopes: XDP drop ≈10.1 Mpps/core (Cloudflare). The FAST'18 paper records 24 Mpps/core and 41.6 ns/packet. AF_XDP zero-copy reaches 21.5 Mpps on i40e[60][75][72]. CPU-manager static policy applies. No hugepages required. Memory ≈ 256Mi base + 16Mi ring.
 
-- **Engine:** 4 vCPU / 4Gi baseline replica (§17 targets). The HPA signal is p99 inspect-latency + ring depth. Topology-spread is required. nodeAffinity sits on `trishula.shield/ready=true`, plus a BPFFS hostPath for pinned-map access (§9.3).
+- **Engine:** 4 vCPU / 4Gi baseline replica ([§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) targets). The HPA signal is p99 inspect-latency + ring depth. Topology-spread is required. nodeAffinity sits on `trishula.shield/ready=true`, plus a BPFFS hostPath for pinned-map access ([§9 — eBPF Packet Path](#9-ebpf-packet-path)).
 
 - **Multitenancy:** per-namespace CRDs and per-tenant compiled bundles. Tenants demanding isolation get route-class-partitioned replicas (R8).
 
@@ -1296,9 +1296,9 @@ The shield exports this counter set:
 
 | Stage | What happens | Owner |
 |-------|--------------|-------|
-| **Day-0 install** | Helm/manifests: operator first (CRDs valid), shield DaemonSet second (maps pinned, node labels `trishula.shield/ready=true`), engine Deployment third. Preflight: kernel ≥5.8 + BTF on shield nodes, BPFFS mount, native-XDP NIC modes. Lab first: the kind/NGF walkthrough (§10.3) is the documented install proof | platform |
+| **Day-0 install** | Helm/manifests: operator first (CRDs valid), shield DaemonSet second (maps pinned, node labels `trishula.shield/ready=true`), engine Deployment third. Preflight: kernel ≥5.8 + BTF on shield nodes, BPFFS mount, native-XDP NIC modes. Lab first: the kind/NGF walkthrough ([§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment)) is the documented install proof | platform |
 | **Day-1 attach** | `WAFPolicy`/`APISpec`/`BanPolicy` CRs applied; routes bound; shadow baseline; CRS differential first-run | security + platform |
-| **Day-2 steady state** | policy changes via CRD (shadow-first), feed refreshes on cadence (§16.6), HPA handles load, on-call follows §16.7 | on-call |
+| **Day-2 steady state** | policy changes via CRD (shadow-first), feed refreshes on cadence ([§16 — Kubernetes Deployment Model and Operations](#16-kubernetes-deployment-model--operations)), HPA handles load, on-call follows [§16 — Kubernetes Deployment Model and Operations](#16-kubernetes-deployment-model--operations) | on-call |
 | **Drain/pause** | per-route `bypass: true` in WAFPolicy (engine forwards without inspection) or weight-shift at the gateway — maintenance without topology change | on-call |
 | **Uninstall** | detach routes → engine down → shield down (per-hook detach) → operator deletes BPFFS subtree `/sys/fs/bpf/trishula/` → CRDs removed last. Zero kernel residue: `bpftool`-verified cleanliness job (DX6) | platform |
 
@@ -1324,7 +1324,7 @@ The shield exports this counter set:
 
 - **Feeds are CRs, not hidden pipeline steps.** The digest-pinned set:
   `RuleSet` (CRS + CEL); `ThreatIntel` (IP reputation/JA4 lists feeding `src_rep`);
-  bot-fingerprint DBs (§12.3); `MLModel` artifacts. The operator resolves → compiles → stages via the same shadow ladder.
+  bot-fingerprint DBs ([§12 — Bot Defense and Anti-Automation](#12-bot-defense--anti-automation)); `MLModel` artifacts. The operator resolves → compiles → stages via the same shadow ladder.
 - **Cadence:** CRS upstream LTS quarterly point-releases → auto-PR into the fleet's RuleSet repo (the PR *is* the review). CEL customs are human PR-gated. Intel feeds take daily/weekly digest bumps without a shadow gate (additive map entries, reversible by map replace).
 
 - **Emergency out-of-band:** a critical CVE drop uses the same CR path, with the evidence gate bypassed by `emergency: true`. The run is audited, time-boxed at 72 h, and auto-reverts absent analyst sign-off. The `PolicyEmergencyActive` alert fires.
@@ -1333,23 +1333,23 @@ The shield exports this counter set:
 
 ### 16.7 Day-2 runbook
 
-**SLOs (product-owned):** inspection p99 ≤ 1.5 ms (the §17 gate, exported continuously). Differential parity = 100%. Availability = healthy engine endpoints per route (99.9%, inline-enforced).
+**SLOs (product-owned):** inspection p99 ≤ 1.5 ms (the [§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) gate, exported continuously). Differential parity = 100%. Availability = healthy engine endpoints per route (99.9%, inline-enforced).
 
 | Alert | Meaning | First response |
 |-------|---------|----------------|
 | `EngineInspectP99High` | p99 over budget 5 min | HPA events → ring depth → body-size mix → scale or shadow-bypass heavy route |
-| `RingDepthHigh` / `RingDropped` | shield ring near-full | enrichment degradation, not verdict loss (§9.4): check co-location, scale node engines, hunt event storms |
+| `RingDepthHigh` / `RingDropped` | shield ring near-full | enrichment degradation, not verdict loss ([§9 — eBPF Packet Path](#9-ebpf-packet-path)): check co-location, scale node engines, hunt event storms |
 | `BundleFleetDrift` | replicas with differing bundle hashes | pin rolling state; stuck replica → drain, force swap, verify parity counters resume |
 | `FpRateAboveBudget` | shadow FP over budget | freeze promotion gates; open tuning-queue item |
-| `BanRateAboveBudget` | ban rate anomalous (§13.5) | likely legate FP or an attack: inspect ban OTel evidence blocks before touching thresholds |
+| `BanRateAboveBudget` | ban rate anomalous ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) | likely legate FP or an attack: inspect ban OTel evidence blocks before touching thresholds |
 | `MlVerdictLatencyHigh` | ONNX tier over 1 ms | auto-degrade to async (built-in); investigate drift; MLModel → `mode: shadow` |
-| `DriftCanary` | verdict-distribution shift (§14.2) | likely probing/schema drift → top changed endpoints → analyst review |
+| `DriftCanary` | verdict-distribution shift ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)) | likely probing/schema drift → top changed endpoints → analyst review |
 | `ShieldNodeDegraded` | verifier/load failure on a node | node's old shield keeps enforcing; schedule fix; never mass-restart shields |
 | `PolicyEmergencyActive` | emergency-gate bypass active | analyst sign-off or 72 h auto-revert |
 
 **Capacity:** engines scale with request rate × body depth. The shield is NIC-class. The `trishulactl capacity-plan --traffic-profile` dry-run ships in-repo.
 
-**Backup/DR:** policies, rules and specs live in etcd + GitOps. Reapply rebuilds. Engines and shields stay stateless beyond the pinned maps. Cluster-loss recovery is a GitOps redeploy in the §16.4 order. CI ships a "rebuild-from-CRs" test: the last-enforced state is reachable from the CRs alone.
+**Backup/DR:** policies, rules and specs live in etcd + GitOps. Reapply rebuilds. Engines and shields stay stateless beyond the pinned maps. Cluster-loss recovery is a GitOps redeploy in the [§16 — Kubernetes Deployment Model and Operations](#16-kubernetes-deployment-model--operations) order. CI ships a "rebuild-from-CRs" test: the last-enforced state is reachable from the CRs alone.
 
 ## 17. Performance Targets & Benchmark Plan
 
@@ -1366,7 +1366,7 @@ The shield exports this counter set:
 | Kernel-cached verdict/ban short-circuit | ≈ 1 µs kernel-side; ≤ 100 µs with context fetch | shield |
 | Throughput per engine replica (4 vCPU, CRS+schema) | ≥ 10k req/s | load gate |
 
-The kernel-side numbers are literature-based envelopes, not vendor claims. The sources: Cloudflare's 10 Mpps/core drop; FAST'18's 24 Mpps/core; AF_XDP 21.5 Mpps[60][75][72]. The userspace budgets are **PoC-validation targets pending a measurement**, gated by the benchmark plan. §6.4 labels them targets until a measurement lands.
+The kernel-side numbers are literature-based envelopes, not vendor claims. The sources: Cloudflare's 10 Mpps/core drop; FAST'18's 24 Mpps/core; AF_XDP 21.5 Mpps[60][75][72]. The userspace budgets are **PoC-validation targets pending a measurement**, gated by the benchmark plan. [§6 — Vision, Goals, Non-Goals](#6-vision-goals-non-goals) labels them targets until a measurement lands.
 
 ### 17.2 Benchmark plan
 
@@ -1382,7 +1382,7 @@ The harness lives in-repo (`bench/`). wrk2 (closed-loop) covers latency distribu
 8. **ML ladder** — ONNX scorer batch/latency curve; degrade-to-async under backpressure (never queue the request).
 9. **Hot reload** — RuleSet apply → time-to-active per replica; verdict integrity holds across the reload.
 
-CI gates: a p99 regression over 10% fails CI. The CRS differential suite (§11.8) runs on every bpf/engine commit. Flood scenarios run nightly on bare-metal runners.
+CI gates: a p99 regression over 10% fails CI. The CRS differential suite ([§11 — Rule Engine and Detection](#11-rule-engine--detection)) runs on every bpf/engine commit. Flood scenarios run nightly on bare-metal runners.
 
 ## 18. Threat Model of Trishula Itself
 
@@ -1398,13 +1398,13 @@ This is security infrastructure; its own compromise is an escalation path. The m
 
 | Threat | Vector | Treatment |
 |--------|--------|-----------|
-| **Parser-differential bypass** | smuggling-shaped requests the Trishula parser normalizes differently than upstream pools (TE/CL conflicts, obs-fold, Unicode/base64 layers)[162] | strict RFC 9112 normalization, reject-on-ambiguity; smuggling flags as `tx.flags`; differential corpus includes smuggling shapes (§11.8) |
+| **Parser-differential bypass** | smuggling-shaped requests the Trishula parser normalizes differently than upstream pools (TE/CL conflicts, obs-fold, Unicode/base64 layers)[162] | strict RFC 9112 normalization, reject-on-ambiguity; smuggling flags as `tx.flags`; differential corpus includes smuggling shapes ([§11 — Rule Engine and Detection](#11-rule-engine--detection)) |
 | **Shield blind spot as bypass** | abuse timed to shield reload windows or non-shielded nodes | atomic per-hook program replace; shield-ready gating of node labels; shield-down is a Condition + metric |
 | **BPFFS mount abuse** | privileged pod reads/writes pinned maps (verdict-cache or **ban-table** poisoning) | pin only under trishula-owned dir, map write perms restricted to shield UID; map writes treated as operator-plane API with audit; alert on foreign map writers |
-| **Ban-table weaponization** | attacker farms evidence against a victim key (shared NAT/CGNAT egress) to ban legitimate users | prefix-escalation off by default (§13.3); per-identity keys where JWT exists; `BanRelease` CR (§13.6) gives named victims a namespaced-RBAC unban path; ban evidence records name contributing rule refs |
+| **Ban-table weaponization** | attacker farms evidence against a victim key (shared NAT/CGNAT egress) to ban legitimate users | prefix-escalation off by default ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)); per-identity keys where JWT exists; `BanRelease` CR ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) gives named victims a namespaced-RBAC unban path; ban evidence records name contributing rule refs |
 | **Ring flood / enrichment forgery** | malicious local workload farms ring events to starve engines or inject fake flow metadata | bounded structs (no free text beyond bounded fields); engine-side consumer budgets per source; flow metadata advisory — decisive verdicts come from payload the engine parsed itself |
 | **CRD/registry supply chain** | malicious RuleSet CR (ReDoS), poisoned ML model, tampered CRS bundle | CRD RBAC + admission policy per namespace; bundles digest-pinned + operator-signed; MLModel refs digest-pinned; CRS bundles from pinned upstream tags with recorded hashes |
-| **Judge/model poisoning & oracle abuse** | adversary probes ML tiers to craft evasions or poison learning | probe rate-limits (§13), shadow-only learning inputs gated by analyst promotion, canonicalized judge inputs, heterogeneous judges, verdict-cache TTLs bound oracle reuse |
+| **Judge/model poisoning & oracle abuse** | adversary probes ML tiers to craft evasions or poison learning | probe rate-limits ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)), shadow-only learning inputs gated by analyst promotion, canonicalized judge inputs, heterogeneous judges, verdict-cache TTLs bound oracle reuse |
 | **DoS against Trishula itself** | regex-catastrophic bodies, huge decodes, h2 rapid-reset, schema-bomb JSON depths | parser resource budgets per request (input/depth/decode caps), Vectorscan has no catastrophic backtracking, h2 settings caps, admission body-size ladder |
 | **Debug-body samples as data leak** | `debugBodies: true` writes payloads to logs | redaction pipeline (header/token always; body only under CRD flag + purpose binding), per-tenant sample budget, retention config |
 | **Fail-open regression** | misconfig silently flips a protected route to bypass | schema requires explicit `failureMode`; preflight admission denies `failClose` routes resolving to engines with no healthy replicas; drift alert when enforce-mode route lacks engine coverage |
@@ -1412,7 +1412,7 @@ This is security infrastructure; its own compromise is an escalation path. The m
 ### 18.3 Abuse of Trishula as vantage
 
 - The engine is a trusted proxy: it sees tenant payloads. Network policy confines engine egress to pool CIDRs + the telemetry collector. No direct egress exists beyond the declared upstreams.
-- OTel payloads (verdict metadata, ban evidence) are sensitive: redaction applies to telemetry exporters as to logs (§15.4).
+- OTel payloads (verdict metadata, ban evidence) are sensitive: redaction applies to telemetry exporters as to logs ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)).
 - The ban ledger is an *attack record*: treat access like access to audit logs. The read paths are RBAC-scoped (`trishulactl ban list` requires cluster-reader-class RBAC).
 
 ### 18.4 What is explicitly trusted
@@ -1426,9 +1426,9 @@ The trusted set:
 
 ## 19. Reference Implementation
 
-**Repo footprint (D6 in §2.6):** GitHub org **`trishula-dev`** (github.com/trishula-dev). Repos: `trishula` (product, Apache-2.0; the tree below is its seed). `website` carries trishula.dev (the docs site). `rules` opens at Phase 1+ for curated community CEL + exclusion sets, once external contributions start. The bare handle `trishula` is a dormant user account; the product repo is `trishula-dev/trishula`.
+**Repo footprint (D6 in [§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)):** GitHub org **`trishula-dev`** (github.com/trishula-dev). Repos: `trishula` (product, Apache-2.0; the tree below is its seed). `website` carries trishula.dev (the docs site). `rules` opens at Phase 1+ for curated community CEL + exclusion sets, once external contributions start. The bare handle `trishula` is a dormant user account; the product repo is `trishula-dev/trishula`.
 
-The starting points are minimal but honest. The PoC proves the ladder end to end (build notes in §20). Repo layout:
+The starting points are minimal but honest. The PoC proves the ladder end to end (build notes in [§20 — Risks, Mitigations and Phasing](#20-risks-mitigations--phasing)). Repo layout:
 
 ```
 trishula-dev/trishula/           # product repo (Apache-2.0) — §19/TR-01 seed
@@ -1723,7 +1723,7 @@ spec:
         limits: { "5m": 5 }
 ```
 
-**Upstream forwarder note:** the engine's forward pass is minimal by design. It resolves the steered Service endpoints (endpoint slices; honoring gateway-set headers; EPP-selected pod metadata passes through untouched). It preserves hop-by-hop semantics and streams responses with bounded chunk buffering. No endpoint-picker logic lives in the WAF. Verification runs against §10's contract tests.
+**Upstream forwarder note:** the engine's forward pass is minimal by design. It resolves the steered Service endpoints (endpoint slices; honoring gateway-set headers; EPP-selected pod metadata passes through untouched). It preserves hop-by-hop semantics and streams responses with bounded chunk buffering. No endpoint-picker logic lives in the WAF. Verification runs against [§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment)'s contract tests.
 
 **ext_proc wire contract (the activation stage).** The transport is gRPC bidirectional streaming (`envoy.service.ext_proc.v3.ExternalProcessor`). Stages are honored per gateway `mode` (request headers, body BUFFERED/STREAMED, response headers/body). The `ProcessingResponse` immediate-response serves block/ban (local 403/429 + `Retry-After`). Gateway dynamic metadata is read only for policy lookup (never trusted as payload fact). The server writes verdicts, matched-rule IDs, anomaly and ban flags to its own metadata namespace. It never mutates EPP's `x-gateway-destination-endpoint` keys[43]. Per-gateway filter ordering (WAF↔EPP) is operator-emitted configuration. Failure semantics follow the gateway's ext_proc fail-open and fail-close config. The same `failureMode` CRD field carries the expression; operators keep one vocabulary.
 
@@ -1735,9 +1735,9 @@ spec:
 |----|------|---|---|------------|
 | R1 | eBPF verifier rejects complex L7 parse | H | M | kernel parsing bounded + tail-call bounded; full parsing in userspace; verifier-friendliness is a CI check |
 | R1b | Ringbuf overflow under attack burst | M | H | ring sizing + auto-scale trigger + kernel verdict/ban pre-seeding |
-| R2 | CRS-in-Go parity gaps vs reference engines | M | H | differential suite in CI (§11.8); parity gate before engine GA |
+| R2 | CRS-in-Go parity gaps vs reference engines | M | H | differential suite in CI ([§11 — Rule Engine and Detection](#11-rule-engine--detection)); parity gate before engine GA |
 | R2b | Vectorscan matcher DB memory (CRS-scale) | M | M | subset selection by frequency; block-mode compile; ~100s MB budget validated in CI |
-| R3 | Gateway-API version friction across data planes | M | H | §10 contract tests in CI against NGF reference + one secondary (Envoy GW); pin supported versions; engine stays a plain Service backend |
+| R3 | Gateway-API version friction across data planes | M | H | [§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment) contract tests in CI against NGF reference + one secondary (Envoy GW); pin supported versions; engine stays a plain Service backend |
 | R4 | Engine-owned TLS (secondary mode) doubles cert management | L | M | optional, feature-gated; gateway-owned termination is the default |
 | R5 | ML evasion (mimicry/probing) | M | M | perturbability-scored features; probe rate-limits; shadow-first; ensembles |
 | R6 | ML verdict latency breaks inline budget | M | H | ONNX hard budget + async fallback; async judge never blocks |
@@ -1745,17 +1745,17 @@ spec:
 | R7b | Streaming responses break response inspection | M | M | bounded reassembly windows; response inspection optional per route |
 | R8 | Multi-tenancy rule bleed | L | M | CRD namespacing; per-tenant compiled bundles |
 | R9 | Upstream OSS velocity (CRS 4→5, CRSLang) | M | L | track the spec, not releases; differential suite decouples |
-| R10 | kTLS/uprobe workloads bypass L7 visibility | M | L | shield still owns L3/L4 + metadata; documented visibility contract per mode (§9.7) |
-| R11 | Ban FPs lock out shared-egress users (CGNAT/office NAT) | — | M | §13.3 prefix-escalation off by default; per-identity keys; BanRelease CR; `BanRateAboveBudget` alert; ban evidence records make FPs diagnosable in minutes |
-| R12 | NGF-specific assumptions leak into "portable" code | M | M | §10.5 honest-delta table reviewed per release; secondary-gateway CI lane (Envoy GW) keeps abstractions honest |
+| R10 | kTLS/uprobe workloads bypass L7 visibility | M | L | shield still owns L3/L4 + metadata; documented visibility contract per mode ([§9 — eBPF Packet Path](#9-ebpf-packet-path)) |
+| R11 | Ban FPs lock out shared-egress users (CGNAT/office NAT) | — | M | [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) prefix-escalation off by default; per-identity keys; BanRelease CR; `BanRateAboveBudget` alert; ban evidence records make FPs diagnosable in minutes |
+| R12 | NGF-specific assumptions leak into "portable" code | M | M | [§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment) honest-delta table reviewed per release; secondary-gateway CI lane (Envoy GW) keeps abstractions honest |
 
 ### 20.2 Phasing
 
-**2026.01-rc1 (2026-10-10) — the PoC cut.** The shield DaemonSet carries XDP ACL + ban/verdict caches + TC flow events → ringbuf. The Go engine drains, parses HTTP/1.1 plaintext and logs verdicts. The engine sits behind NGF steering in kind. CRS runs at PL1 via the Coraza path. The CRD round-trip runs apply → compile → load. The differential suite ships the corpus gate. **Exit criteria:** < 10 ms inline (unoptimized); 100% verdict telemetry; a working CRD round-trip; proven NGF steer-to-engine (§10.3 lab green).
+**2026.01-rc1 (2026-10-10) — the PoC cut.** The shield DaemonSet carries XDP ACL + ban/verdict caches + TC flow events → ringbuf. The Go engine drains, parses HTTP/1.1 plaintext and logs verdicts. The engine sits behind NGF steering in kind. CRS runs at PL1 via the Coraza path. The CRD round-trip runs apply → compile → load. The differential suite ships the corpus gate. **Exit criteria:** < 10 ms inline (unoptimized); 100% verdict telemetry; a working CRD round-trip; proven NGF steer-to-engine ([§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment) lab green).
 
-**2026.01-rc2 and rc3 (2026-10-23 and 2026-10-24) — the capability cuts.** Performance hardening reaches §17 targets. The Vectorscan matcher DB ships with its differential gate. The cuts shipped learn mode, API discovery and behavioural bot detection; the §13.2 rate algorithms; ScoredWindowBan shadow→enforce with `BanRelease`; the OTel pipeline (§15). **docs/academy Modules 1, 3, 4 + the DX1 lab ship.** NGF reference manifests + one secondary-gateway CI lane complete the phase.
+**2026.01-rc2 and rc3 (2026-10-23 and 2026-10-24) — the capability cuts.** Performance hardening reaches [§17 — Performance Targets and Benchmark Plan](#17-performance-targets--benchmark-plan) targets. The Vectorscan matcher DB ships with its differential gate. The cuts shipped learn mode, API discovery and behavioural bot detection; the [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) rate algorithms; ScoredWindowBan shadow→enforce with `BanRelease`; the OTel pipeline ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)). **docs/academy Modules 1, 3, 4 + the DX1 lab ship.** NGF reference manifests + one secondary-gateway CI lane complete the phase.
 
-**The GA track (the bare `2026.01` cut, then the calendar trains).** ML enforcement ships with a promotion workflow. The async semantic judge ships with a verdict cache. Behavioral DoS detectors cover slowloris and rapid-reset shapes. Prefix escalation goes GA (opt-in); the full `trishulactl` surface ships; academy Modules 2 & 5 land. The socket-plane L7 fast path gets its design note + `WAFPolicy`→eBPF template spike behind the §9.9 evaluation gate. The DPU (BlueField-class) shield port and the OpenShift/multi-arch builds enter evaluation and build lanes.
+**The GA track (the bare `2026.01` cut, then the calendar trains).** ML enforcement ships with a promotion workflow. The async semantic judge ships with a verdict cache. Behavioral DoS detectors cover slowloris and rapid-reset shapes. Prefix escalation goes GA (opt-in); the full `trishulactl` surface ships; academy Modules 2 & 5 land. The socket-plane L7 fast path gets its design note + `WAFPolicy`→eBPF template spike behind the [§9 — eBPF Packet Path](#9-ebpf-packet-path) evaluation gate. The DPU (BlueField-class) shield port and the OpenShift/multi-arch builds enter evaluation and build lanes.
 
 **The post-GA trains.** The lane carries ext_proc no-hop activation on Envoy-family estates. The re-encryption leg of the TLS-termination lane (TLS inspection on the egress side) is the named post-GA boundary of TR-203. The PQC signature migration (the CA/cert chain) follows the 2026.02/03 trains. The response-side schema/exfil guard and EPP-deep integrations follow where GIE composes further.
 
@@ -1763,10 +1763,10 @@ spec:
 
 1. **Coraza-embedded vs from-scratch evaluator** — the recommendation stands: embed Coraza as the reference evaluator (CRS fidelity + WASM extension). Build the compiled fast path + CEL natively. Composition, not fork.
 2. **Vectorscan as the matcher** (Intel Hyperscan closed-source since 5.5[173][189]; Vectorscan OSS, Suricata-backed[172]) — the direction is confirmed. The rc1 cut validated the ARM64 + Go bindings.
-3. **Kernel verdict/ban authority** — userspace decides; the kernel enforces. The recommendation keeps the kernel decision-free permanently. In-kernel rule evaluation fails the auditability test (§13.3) even where the verifier would permit it.
+3. **Kernel verdict/ban authority** — userspace decides; the kernel enforces. The recommendation keeps the kernel decision-free permanently. In-kernel rule evaluation fails the auditability test ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) even where the verifier would permit it.
 4. **Re-encryption toward pools** — the default keeps east-west plaintext in-cluster (mesh mTLS is a non-goal). The gateway handles the north edge. The secondary engine-TLS mode stays feature-gated for passthrough estates. The mode's inline HTTP/3 listener (TR-203 L3) runs under the same opt-in gate. It adds no upstream re-encryption.
-5. **Tokenization boundaries** — Trishula sees post-tokenized payloads where an AI gateway sits in path; no token-vault responsibility. Where no AI gateway exists, Trishula's redaction pipeline (§15.4) is the payload-hygiene layer.
-6. **Ban policy defaults per vertical** — the §13.3 constants are sane general defaults. Per-vertical presets (API-first SaaS vs auth-heavy B2C) ship as documented `BanPolicy` recipes in Phase 1+. The presets feed real tuning data back into the defaults.
+5. **Tokenization boundaries** — Trishula sees post-tokenized payloads where an AI gateway sits in path; no token-vault responsibility. Where no AI gateway exists, Trishula's redaction pipeline ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)) is the payload-hygiene layer.
+6. **Ban policy defaults per vertical** — the [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans) constants are sane general defaults. Per-vertical presets (API-first SaaS vs auth-heavy B2C) ship as documented `BanPolicy` recipes in Phase 1+. The presets feed real tuning data back into the defaults.
 7. **Composition re-evaluation (Appendix E watch-list):** the eBPF-native cousins (Synapse, Moat, MicroWAF — E.2) evolve quickly. When a cousin reaches that shape before the post-GA trains, re-run the borrow-vs-build analysis for that layer. No overlapping code ships meanwhile. The differential suite and the CRD compiler are the pieces worth keeping regardless.
 
 ## 21. Success Metrics & Adoption Gates
@@ -1786,7 +1786,7 @@ A developer-first spec measures **adoption**, not just detection:
 | M9 | Time-to-enforce RuleSet apply | ≤ 5 s |
 | M10 | OTel verdict records schema-valid | 100% (schema pinned `trishula.verdict.v2`) |
 
-**Adoption is the real success metric** (§2.4): clusters where developers — not a security team — maintain most `RuleSet`/`BanPolicy` CRs. Contribution telemetry measures it; the project publishes quarterly (opt-in, aggregate).
+**Adoption is the real success metric** ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)): clusters where developers — not a security team — maintain most `RuleSet`/`BanPolicy` CRs. Contribution telemetry measures it; the project publishes quarterly (opt-in, aggregate).
 
 ## Appendix A: Roadmap Notes
 
@@ -1799,10 +1799,10 @@ A developer-first spec measures **adoption**, not just detection:
   **Post-quantum readiness notes (TR-30).** PQ posture is a documentation concern with four concrete, product-side statements:
 
   1. **Hybrid PQ key exchange is arriving client-side, independently of Trishula.** X25519MLKEM768 is an IETF standard [324]: client share 1,216 bytes vs 32 for bare X25519. It is default-on in Chrome 124+ (ML-KEM variant since 131) [325]. The list continues: Firefox 132+, Go 1.24's `crypto/tls` [326], OpenSSL 3.5. Any TLS stack behind Trishula may already negotiate PQ key agreement. The motivation is harvest-now-decrypt-later: a recorded session stays secret only if its key exchange is PQ-secure. That calculus belongs to the gateway operator, not to the WAF — no product claim follows.
-  2. **Termination altitude is the product decision, and PQ does not change it.** Gateway-owned termination (the default) keeps Trishula cipher-agnostic; the engine sees plaintext post-termination, exactly as with classical sessions. The engine-TLS secondary mode (§6.3, TR-34) inherits the same agnosticism. The ladder inspects what the TLS termination yields, whatever group negotiated at handshake time.
+  2. **Termination altitude is the product decision, and PQ does not change it.** Gateway-owned termination (the default) keeps Trishula cipher-agnostic; the engine sees plaintext post-termination, exactly as with classical sessions. The engine-TLS secondary mode ([§6 — Vision, Goals, Non-Goals](#6-vision-goals-non-goals), TR-34) inherits the same agnosticism. The ladder inspects what the TLS termination yields, whatever group negotiated at handshake time.
   3. **Signal effects are real and belong to the academy modules — not to product claims.** Hybrid key shares inflate the ClientHello (~1,200 bytes; multi-packet ClientHellos and middlebox compatibility effects are measured in the field [327]). Client PQ preference is JA3/JA4-visible signal [328], and a spoofable one [329] (see also [330]'s authentication-side asymmetry discussion). The curriculum teaches the delta as signal-with-caveats, never as an anti-spoofing control.
-  4. **v1 carries no PQ data-plane claims** (§6.3 non-goal; the sibling discipline is the HTTP/3 entry above). PQ affects key agreement and signatures on hop 1 of the path — not the WAF's detection surface. PQ *authentication* (ML-DSA certificates [330]) is a separate, harder client+server migration, likewise out of scope for the product surfaces. The modules teach the 2026-timeframe asymmetry: PQ encryption is broadly deployed; PQ authentication is not.
-- **Socket-plane L7 fast path:** a tracked design study (specification §9.9). The mechanism: kernel enforcement of header-class policies at the socket layer via `strparser`/kTLS, with synthesized per-policy programs. No body inspection and no HTTP/3. The kernel-module dependency and the verifier envelope are decided before any implementation claim.
+  4. **v1 carries no PQ data-plane claims** ([§6 — Vision, Goals, Non-Goals](#6-vision-goals-non-goals) non-goal; the sibling discipline is the HTTP/3 entry above). PQ affects key agreement and signatures on hop 1 of the path — not the WAF's detection surface. PQ *authentication* (ML-DSA certificates [330]) is a separate, harder client+server migration, likewise out of scope for the product surfaces. The modules teach the 2026-timeframe asymmetry: PQ encryption is broadly deployed; PQ authentication is not.
+- **Socket-plane L7 fast path:** a tracked design study (specification [§9 — eBPF Packet Path](#9-ebpf-packet-path)). The mechanism: kernel enforcement of header-class policies at the socket layer via `strparser`/kTLS, with synthesized per-policy programs. No body inspection and no HTTP/3. The kernel-module dependency and the verifier envelope are decided before any implementation claim.
 
 - **TR-203 L5 — the JA4/PQC corpus and the QUIC Initial read:** the botdef's JA4 corpus gains the PQC vectors ([TR-203 #264](https://github.com/trishula-dev/trishula/issues/264), leaf L5). The corpus pins a captured Go offer twice: the X25519MLKEM768 default and the GODEBUG `tlsmlkem=0` baseline. The KEX offer uses extension data: the RFC 10024 group list 4588 (0x11EC), 4587 (0x11EB), 4589 (0x11ED); the client share carries 1,216 bytes against 32 for bare X25519. ja3's group list carries the shift. The JA4 token stays stable across the same stack's KEX flip. The token shifts only with a changed cipher, extension or signature set. The QUIC Initial-packet fingerprint read is the designed probe: [the design note](https://github.com/trishula-dev/trishula/blob/main/docs/design/quic-initial-fingerprint-read.md) files the RFC 9001 boundary. The header plane reads at eBPF. The ClientHello shadow decrypts in userspace. The kernel counts and drops ([§9.2](https://github.com/trishula-dev/trishula/blob/main/docs/spec.md#92-hook-inventory)). Probe P2b stays PENDING until a recorded run lands.
 
@@ -1814,20 +1814,20 @@ A developer-first spec measures **adoption**, not just detection:
 
 | Term | Meaning |
 |------|---------|
-| **Positive security** | allowing only what a schema declares, rather than blocking what signatures match (§11.5) |
-| **ScoredWindowBan** | §13.3's named, versioned temporary-ban algorithm — fail2ban-for-HTTP |
+| **Positive security** | allowing only what a schema declares, rather than blocking what signatures match ([§11 — Rule Engine and Detection](#11-rule-engine--detection)) |
+| **ScoredWindowBan** | [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)'s named, versioned temporary-ban algorithm — fail2ban-for-HTTP |
 | **findtime / threshold / bantime** | fail2ban vocabulary, adopted for the ban constants |
-| **The ladder** | the S0–S7 evaluation order over one compiled bundle (§2.3) |
+| **The ladder** | the S0–S7 evaluation order over one compiled bundle ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)) |
 | **Shield** | the per-node eBPF DaemonSet (XDP/TC hooks, kernel plane) |
 | **Engine** | the userspace deep-inspection Deployment (the WAF proper) |
 | **Ban table** | kernel map of active bans, enforced at XDP/TC without userspace |
 | **Shadow mode** | evaluative-but-not-enforced; the promotion gate for every change |
 | **NGF** | NGINX Gateway Fabric — the reference Gateway-API data plane |
 | **JA4/JA4S** | TLS client/server fingerprints usable despite encryption |
-| **FeatureView** | the versioned feature schema ML tiers consume (§14.2) |
-| **Academy** | §7's teach-the-web curriculum (docs + labs) |
-| **Socket-plane fast path** | the tracked §9.9 evaluation: header-class policy enforcement at the socket layer (strparser/kTLS), synthesized per policy |
-| **Model A / Model B (TLS visibility)** | §9.7 posture: kernel plaintext via kTLS handoff (keys on-node) vs metadata-only signals (ClientHello/JA4/record framing) when keys are unavailable |
+| **FeatureView** | the versioned feature schema ML tiers consume ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)) |
+| **Academy** | [§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)'s teach-the-web curriculum (docs + labs) |
+| **Socket-plane fast path** | the tracked [§9 — eBPF Packet Path](#9-ebpf-packet-path) evaluation: header-class policy enforcement at the socket layer (strparser/kTLS), synthesized per policy |
+| **Model A / Model B (TLS visibility)** | [§9 — eBPF Packet Path](#9-ebpf-packet-path) posture: kernel plaintext via kTLS handoff (keys on-node) vs metadata-only signals (ClientHello/JA4/record framing) when keys are unavailable |
 
 ## Appendix C: Sources
 
@@ -2039,19 +2039,19 @@ Consolidated source list; inline numeric citations `[n]` resolve here. Carried f
 
 The design synthesizes five research dossiers (per-claim citations resolved in Appendix C):
 
-- **R1 — Gateway-API steering, Inference Extension (EPP):** GIE/EPP ext_proc protocol and failure modes, NGF inference-extension integration, security-stage attachment patterns on Gateway-API data planes, the insertion variants (§10).
+- **R1 — Gateway-API steering, Inference Extension (EPP):** GIE/EPP ext_proc protocol and failure modes, NGF inference-extension integration, security-stage attachment patterns on Gateway-API data planes, the insertion variants ([§10 — Gateway API Integration — NGF Reference Deployment](#10-gateway-api-integration--ngf-reference-deployment)).
 
-- **R2 — eBPF packet processing and L7 visibility:** XDP/AF_XDP/TC performance envelopes, verifier limits, CO-RE/BTF/bpf2go portability, TLS ciphertext visibility limits, prior-art eBPF WAF/IDS, ringbuf userspace-engine architecture (§8–9).
+- **R2 — eBPF packet processing and L7 visibility:** XDP/AF_XDP/TC performance envelopes, verifier limits, CO-RE/BTF/bpf2go portability, TLS ciphertext visibility limits, prior-art eBPF WAF/IDS, ringbuf userspace-engine architecture ([§8 — Architecture](#8-architecture)–9).
 
-- **R3 — Rule engines and detection tech:** CRS 4.x coverage/FP/ReDoS history, Coraza performance and WASM status, Vectorscan vs Hyperscan closure, CEL/OPA DSL trade-offs, the OSS positive-security/bot/rate gap catalog (§11).
+- **R3 — Rule engines and detection tech:** CRS 4.x coverage/FP/ReDoS history, Coraza performance and WASM status, Vectorscan vs Hyperscan closure, CEL/OPA DSL trade-offs, the OSS positive-security/bot/rate gap catalog ([§11 — Rule Engine and Detection](#11-rule-engine--detection)).
 
-- **R4 — ML-powered WAF scenarios:** open-appsec/SafeLine/Wallarm patterns, detection literature (cascades, LLM-as-judge, evasion research), ONNX/Triton latency envelopes, drift tooling (§14).
+- **R4 — ML-powered WAF scenarios:** open-appsec/SafeLine/Wallarm patterns, detection literature (cascades, LLM-as-judge, evasion research), ONNX/Triton latency envelopes, drift tooling ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)).
 
-- **R5 — Commercial WAF capability catalog:** F5 WAF for NGINX / AWAF / XC WAAP feature-by-feature (signatures + cadence, positive security, API discovery, bot defense, behavioral DoS, credential stuffing, telemetry) with the OSS gap analysis per capability — the "what good looks like" reference list (§3.2 P5, §4.3). *(Historical-research citations only — no F5 product dependency exists in the design.)*
+- **R5 — Commercial WAF capability catalog:** F5 WAF for NGINX / AWAF / XC WAAP feature-by-feature (signatures + cadence, positive security, API discovery, bot defense, behavioral DoS, credential stuffing, telemetry) with the OSS gap analysis per capability — the "what good looks like" reference list ([§3 — Problem Statement](#3-problem-statement) P5, [§4 — Related Work — What We Borrow, Where We Sit](#4-related-work--what-we-borrow-where-we-sit)). *(Historical-research citations only — no F5 product dependency exists in the design.)*
 
 ## Appendix E: Similar Projects — and Why We Did Not Build On Them
 
-An honest field survey. The rule applied to every project below: **composition over forking, borrowing over rebuilding, and a stated reason when neither is possible.** §4.1 covers the WAF-shaped core. This appendix covers everything adjacent: eBPF security tools, runtime-enforcement platforms, gateway/plugin stacks and the temporal-ban lineage. The "why not build on X" question reaches beyond projects that call themselves WAFs.
+An honest field survey. The rule applied to every project below: **composition over forking, borrowing over rebuilding, and a stated reason when neither is possible.** [§4 — Related Work — What We Borrow, Where We Sit](#4-related-work--what-we-borrow-where-we-sit) covers the WAF-shaped core. This appendix covers everything adjacent: eBPF security tools, runtime-enforcement platforms, gateway/plugin stacks and the temporal-ban lineage. The "why not build on X" question reaches beyond projects that call themselves WAFs.
 
 ### E.1 The full catalog
 
@@ -2105,52 +2105,52 @@ flowchart TB
 | Project | What it genuinely is | What it does well | Why Trishula did not build on it (the irreducible gap) |
 |---------|---------------------|-------------------|--------------------------------------------------------|
 | **Synapse** (FoxIO/gen0sec)[F-synapse] | Active NDR: XDP kernel enforcement + optional inline proxy, JA4+ fingerprint suites, Wirefilter WAF, rate limiting, CAPTCHA, multi-backend firewall (XDP→nftables→iptables) | The closest eBPF cousin to Trishula's shield+proxy split; JA4+ as first-class blocking identity; kernel-speed enforcement with userspace fallback; Windows support | Host/edge-appliance-shaped (single binary, config files, SIEM event stream) — not a Kubernetes policy system: no CRDs, no GitOps rule lifecycle, no Gateway-API steering citizenship, no shadow-first promotion, no CRS corpus, no positive security, no per-tenant isolation. Trishula borrows its *altitudes* (kernel enforcement + inline deep inspection) and its JA4+ posture, and builds the missing CRD/gateway/parity machinery on top. A composition would still mean writing everything this spec specifies — with a config-file core to unwind. The `FoxIO-LLC/synapse` record is a fork of [sitedata/moat](https://github.com/sitedata/moat). The GitHub license endpoints read `NOASSERTION` (ELv2 badges on both records). `NOASSERTION` carries license risk for any future adoption |
-| **Moat** (sitedata)[F-moat] | Rust XDP reverse proxy + full JA4+ suite + threat-intel API + CAPTCHA + ClamAV content scan | Clean XDP packet filtering; complete JA4+ capture; ACME automation | Edge proxy appliance coupled to a commercial intel API (Arxignis) for rules and bot scoring — data-plane decisions keyed to a third-party service contradict the OSS/clean-egress design rule (§18.3); same non-K8s gaps as Synapse. Borrowed idea: fingerprint-identity blocking at kernel speed |
-| **MicroWAF** (dcc-bigfred)[F-microwaf] | Host-side WAF for Linux/RPi: XDP drop rates, CEL-based rules engine, Redis-backed windows, per-MAC/IP L7 counting | Independently validated the CEL-for-WAF choice; honest small-host scope; embeds eBPF objects in the binary | Per-host, per-MAC/IP state model — no cluster policy, no multi-tenant route classes, no gateway integration, Redis as ban state (network dependency in the enforcement path, which §13.3's kernel-table design deliberately avoids). Borrowed idea: CEL as the authoring surface |
-| **Spliff** (L7 EDR sniffer)[F-spliff] | XDP + sock_ops + uprobes correlating decrypted TLS buffers to TCP flows/PIDs; full HPACK HTTP/2 parsing; no-MITM visibility | The "golden thread" correlation pattern (packets ↔ decrypted bytes ↔ process) is the best-in-class answer to §9.7's kTLS visibility gap | A visibility engine, not enforcement: no rule lifecycle, no verdicts, no policy surface. Trishula's uprobes contract (§9.2) is where this pattern plugs in *if* app-internal-TLS visibility ships — as an integration, not a base |
-| **TEMPEST-BREAKER** (experiment)[F-tempest] | Rust AF_XDP zero-alloc tarpit: Count-Min sketches per /24, token buckets, asymmetric L7 penalties | Memory-O(1) ban state under 100M-IP floods — the exact OOM-immunity argument §9.3's LRU sizing must handle | Blog-scale experiment (single-host, no policy surface); its sketches/token-buckets are textbook mechanics Trishula gets via standard maps + §13.2. Borrowed idea: fixed-memory adversarial accounting |
-| **L4Drop / Katran** (Cloudflare/Meta lineage)[61][76] | Production XDP L3/L4 DDoS mitigations and XDP load balancing at hyperscale | Proof at 10+ Mpps/core that §9's budgets are real, not aspiration | Purpose-built L4 shapers — no HTTP semantics, no rules, no lifecycle. They validate §9 rather than compete with it |
+| **Moat** (sitedata)[F-moat] | Rust XDP reverse proxy + full JA4+ suite + threat-intel API + CAPTCHA + ClamAV content scan | Clean XDP packet filtering; complete JA4+ capture; ACME automation | Edge proxy appliance coupled to a commercial intel API (Arxignis) for rules and bot scoring — data-plane decisions keyed to a third-party service contradict the OSS/clean-egress design rule ([§18 — Threat Model of Trishula Itself](#18-threat-model-of-trishula-itself)); same non-K8s gaps as Synapse. Borrowed idea: fingerprint-identity blocking at kernel speed |
+| **MicroWAF** (dcc-bigfred)[F-microwaf] | Host-side WAF for Linux/RPi: XDP drop rates, CEL-based rules engine, Redis-backed windows, per-MAC/IP L7 counting | Independently validated the CEL-for-WAF choice; honest small-host scope; embeds eBPF objects in the binary | Per-host, per-MAC/IP state model — no cluster policy, no multi-tenant route classes, no gateway integration, Redis as ban state (network dependency in the enforcement path, which [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)'s kernel-table design deliberately avoids). Borrowed idea: CEL as the authoring surface |
+| **Spliff** (L7 EDR sniffer)[F-spliff] | XDP + sock_ops + uprobes correlating decrypted TLS buffers to TCP flows/PIDs; full HPACK HTTP/2 parsing; no-MITM visibility | The "golden thread" correlation pattern (packets ↔ decrypted bytes ↔ process) is the best-in-class answer to [§9 — eBPF Packet Path](#9-ebpf-packet-path)'s kTLS visibility gap | A visibility engine, not enforcement: no rule lifecycle, no verdicts, no policy surface. Trishula's uprobes contract ([§9 — eBPF Packet Path](#9-ebpf-packet-path)) is where this pattern plugs in *if* app-internal-TLS visibility ships — as an integration, not a base |
+| **TEMPEST-BREAKER** (experiment)[F-tempest] | Rust AF_XDP zero-alloc tarpit: Count-Min sketches per /24, token buckets, asymmetric L7 penalties | Memory-O(1) ban state under 100M-IP floods — the exact OOM-immunity argument [§9 — eBPF Packet Path](#9-ebpf-packet-path)'s LRU sizing must handle | Blog-scale experiment (single-host, no policy surface); its sketches/token-buckets are textbook mechanics Trishula gets via standard maps + [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans). Borrowed idea: fixed-memory adversarial accounting |
+| **L4Drop / Katran** (Cloudflare/Meta lineage)[61][76] | Production XDP L3/L4 DDoS mitigations and XDP load balancing at hyperscale | Proof at 10+ Mpps/core that [§9 — eBPF Packet Path](#9-ebpf-packet-path)'s budgets are real, not aspiration | Purpose-built L4 shapers — no HTTP semantics, no rules, no lifecycle. They validate [§9 — eBPF Packet Path](#9-ebpf-packet-path) rather than compete with it |
 
-**The common gap, stated once:** every eBPF-native project above stops at *network-shaped* policy (IPs, fingerprints, rates, drops). None compiles CRD policy into kernel maps + userspace evaluator chains as one artifact. None speaks Gateway API. None carries a signature corpus (CRS) or a positive-security model. None treats shadow-first correctness as a mechanism. The gap is exactly Trishula's §2 design decisions D1–D5.
+**The common gap, stated once:** every eBPF-native project above stops at *network-shaped* policy (IPs, fingerprints, rates, drops). None compiles CRD policy into kernel maps + userspace evaluator chains as one artifact. None speaks Gateway API. None carries a signature corpus (CRS) or a positive-security model. None treats shadow-first correctness as a mechanism. The gap is exactly Trishula's [§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions) design decisions D1–D5.
 
 ### E.3 Kubernetes runtime/network enforcement (adjacent altitude, different job)
 
 | Project | What it does | Why not the base |
 |---------|-------------|------------------|
-| **Cilium + Envoy** | eBPF CNI; L3/L4 policy in kernel, L7 via an Envoy hop | The validated two-plane pattern Trishula borrows deliberately (§3.3); but Envoy-as-L7 is a proxy with filters, not a WAF: no CRS corpus, no positive security, no ban lifecycle, no developer-facing rule language. Extending Cilium's Envoy layer would couple Trishula to Cilium's release/upgrade train — the WAF becomes part of the CNI, which every operator separately upgrades (§3.3) |
-| **Tetragon** | In-kernel syscall/LSM policy (TracingPolicy CRDs → eBPF with Sigkill/override), now with in-BPF CEL | Runtime/process enforcement — syscalls, not HTTP sessions. No HTTP parser, no TLS, no request semantics. Its CRD→eBPF compile pattern is the confirmation of Trishula's operator-compiles-kernel-values design (§8.1.2); its in-BPF CEL validates CEL as the K8s-native expression language[147] |
+| **Cilium + Envoy** | eBPF CNI; L3/L4 policy in kernel, L7 via an Envoy hop | The validated two-plane pattern Trishula borrows deliberately ([§3 — Problem Statement](#3-problem-statement)); but Envoy-as-L7 is a proxy with filters, not a WAF: no CRS corpus, no positive security, no ban lifecycle, no developer-facing rule language. Extending Cilium's Envoy layer would couple Trishula to Cilium's release/upgrade train — the WAF becomes part of the CNI, which every operator separately upgrades ([§3 — Problem Statement](#3-problem-statement)) |
+| **Tetragon** | In-kernel syscall/LSM policy (TracingPolicy CRDs → eBPF with Sigkill/override), now with in-BPF CEL | Runtime/process enforcement — syscalls, not HTTP sessions. No HTTP parser, no TLS, no request semantics. Its CRD→eBPF compile pattern is the confirmation of Trishula's operator-compiles-kernel-values design ([§8 — Architecture](#8-architecture)); its in-BPF CEL validates CEL as the K8s-native expression language[147] |
 | **Tracee** | eBPF runtime event engine, ATT&CK-mapped signatures | Process/forensics altitude, not HTTP; detection-only |
 | **KubeArmor** | LSM/BPF-LSM per-pod policy enforcement | File/process/network-bind policy per pod; no HTTP request semantics, no ingress contract |
 | **Falco** | Syscall event rules engine (CNCF graduated) | Log/event-shaped detection; no enforcement, no HTTP |
-| **Beyla / OBI** | Zero-instrumentation OTel traces/metrics via eBPF | Proof that eBPF→OTLP pipelines work at scale (§15's posture); not a security control |
+| **Beyla / OBI** | Zero-instrumentation OTel traces/metrics via eBPF | Proof that eBPF→OTLP pipelines work at scale ([§15 — OpenTelemetry Observability](#15-opentelemetry-observability)'s posture); not a security control |
 
-These tools are *complementary deployments*, not competitors. A Trishula cluster commonly runs Cilium/Tetragon for east-west + runtime (Trishula is explicitly not a mesh — §6.3). The distinction that matters: **none of them parses HTTP sessions as its enforcement object**. North-south HTTP protection stays unowned in that stack.
+These tools are *complementary deployments*, not competitors. A Trishula cluster commonly runs Cilium/Tetragon for east-west + runtime (Trishula is explicitly not a mesh — [§6 — Vision, Goals, Non-Goals](#6-vision-goals-non-goals)). The distinction that matters: **none of them parses HTTP sessions as its enforcement object**. North-south HTTP protection stays unowned in that stack.
 
 ### E.4 OSS WAF engines and stacks (the direct family)
 
 | Project | What it is | What we borrow | Why not build on it |
 |---------|-----------|----------------|---------------------|
-| **Coraza**[133][134] | Go WAF library, CRS-compatible, WASM plugins | **The reference evaluator — embedded, not forked** (§11.2): CRS fidelity, WASM extension | A library, not a product: no data plane of its own, no kernel altitude, no CRDs, no bot/rate/ban machinery, no steering contract. Building Trishula *on* Coraza means building all of that anyway — at which point Coraza-as-evaluator inside Trishula's operator/engine is the composition that preserves upstream CRS work |
+| **Coraza**[133][134] | Go WAF library, CRS-compatible, WASM plugins | **The reference evaluator — embedded, not forked** ([§11 — Rule Engine and Detection](#11-rule-engine--detection)): CRS fidelity, WASM extension | A library, not a product: no data plane of its own, no kernel altitude, no CRDs, no bot/rate/ban machinery, no steering contract. Building Trishula *on* Coraza means building all of that anyway — at which point Coraza-as-evaluator inside Trishula's operator/engine is the composition that preserves upstream CRS work |
 | **ModSecurity / libMOSC**[167][318] | The historical engine; maintenance-mode after the nginx EOL[316] | Nothing mechanical — the cautionary tale: engine stagnation kills rule ecosystems | Deprecated trajectory; C-embedding would couple Trishula's engine to a stewardless codebase |
-| **NAXSI** (wargio fork)[F-naxsi] | nginx module; drop-by-default + learned whitelists | The whitelist-learning philosophy (pre-echo of positive security) | nginx-module-coupled (the exact §3.2 P1/P2 shape), PCRE-bound, no kernel altitude, dormant upstream |
-| **BunkerWeb**[F-bunkerweb] | nginx-based container WAF stack, ModSecurity+CRS core, Coraza plugin, ban-on-status, secure-by-default defaults | The "secure by default" DX stance; status-based auto-ban UX | nginx-container stack with a web UI — the appliance shape (P1/P2/P7) with AGPL constraints; no eBPF, no Gateway-API citizenship, ban logic is status-code heuristics not a specified algorithm (§13.3) |
-| **SafeLine**[196][205] | Container WAF, nginx core, staged semantic/LLM pipeline | Staged cheap→heavy detection (§14's cascade shape) | docker-compose-first shape, nginx-coupled pipeline, central panel; no kernel altitude, no CRD lifecycle, no gateway contract |
-| **open-appsec**[192][239][241] | ML WAF (2 models + context), positive security, CRDs on K8s | Learning→enforcement lifecycle with objective promotion gates (§14.2.6) | Enforcement depends on a central management plane; attachment model is sidecar/central, not Gateway-API steering; no eBPF altitude; ML model plane is not self-hostable-clean. The lifecycle idea survives the split from its architecture |
-| **CrowdSec**[145][170] | Log/agent security engine + community blocklists + remediation components | Community intel as one ban input; the bouncer pattern | Log-tap altitude for HTTP (the fail2ban critique, §3.3); detection lives outside the wire; no HTTP session parser, no TLS fingerprinting at termination, no inline verdict path. As *feeder* or *bouncer* integration: fits. As base: wrong altitude |
+| **NAXSI** (wargio fork)[F-naxsi] | nginx module; drop-by-default + learned whitelists | The whitelist-learning philosophy (pre-echo of positive security) | nginx-module-coupled (the exact [§3 — Problem Statement](#3-problem-statement) P1/P2 shape), PCRE-bound, no kernel altitude, dormant upstream |
+| **BunkerWeb**[F-bunkerweb] | nginx-based container WAF stack, ModSecurity+CRS core, Coraza plugin, ban-on-status, secure-by-default defaults | The "secure by default" DX stance; status-based auto-ban UX | nginx-container stack with a web UI — the appliance shape (P1/P2/P7) with AGPL constraints; no eBPF, no Gateway-API citizenship, ban logic is status-code heuristics not a specified algorithm ([§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)) |
+| **SafeLine**[196][205] | Container WAF, nginx core, staged semantic/LLM pipeline | Staged cheap→heavy detection ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)'s cascade shape) | docker-compose-first shape, nginx-coupled pipeline, central panel; no kernel altitude, no CRD lifecycle, no gateway contract |
+| **open-appsec**[192][239][241] | ML WAF (2 models + context), positive security, CRDs on K8s | Learning→enforcement lifecycle with objective promotion gates ([§14 — ML and Adaptive Detection](#14-ml--adaptive-detection)) | Enforcement depends on a central management plane; attachment model is sidecar/central, not Gateway-API steering; no eBPF altitude; ML model plane is not self-hostable-clean. The lifecycle idea survives the split from its architecture |
+| **CrowdSec**[145][170] | Log/agent security engine + community blocklists + remediation components | Community intel as one ban input; the bouncer pattern | Log-tap altitude for HTTP (the fail2ban critique, [§3 — Problem Statement](#3-problem-statement)); detection lives outside the wire; no HTTP session parser, no TLS fingerprinting at termination, no inline verdict path. As *feeder* or *bouncer* integration: fits. As base: wrong altitude |
 
 ### E.5 Gateways with security plugins (adjacent category)
 
 | Project | What it is | Why not the base |
 |---------|-----------|------------------|
-| **APISIX**[F-apisix] | Open-source API/AI gateway (Apache/CNCF), 100+ plugins, rate limiting, OIDC, AI routing | A gateway, not a WAF: its security plugins are per-plugin breadth without a compiled policy artifact, kernel altitude, or CRS/positive-security depth; embedding WAF logic as gateway plugins re-couples protection to the gateway's release train — the opposite of Trishula's gateway-agnostic posture (§2.2) |
+| **APISIX**[F-apisix] | Open-source API/AI gateway (Apache/CNCF), 100+ plugins, rate limiting, OIDC, AI routing | A gateway, not a WAF: its security plugins are per-plugin breadth without a compiled policy artifact, kernel altitude, or CRS/positive-security depth; embedding WAF logic as gateway plugins re-couples protection to the gateway's release train — the opposite of Trishula's gateway-agnostic posture ([§2 — Positioning and Non-Negotiable Design Decisions](#2-positioning--non-negotiable-design-decisions)) |
 | **Higress**[F-higress] | Envoy/Istio-based AI-native gateway with Wasm plugin hub, GIE-conformant | Same category argument; its Wasm plugin surface is a documented extension point Trishula could target *for its estates* (as a processor/plugin), not the foundation of an eBPF product |
 | **Janusec**[F-janusec] | Go application gateway with WAF/CC defense/OAuth2/ingress | Web-console-managed single-plane appliance; small community; no kernel altitude; a reminder that "gateway with WAF bolted on" is a well-trodden shape — Trishula's thesis is the opposite decomposition |
 
 ### E.6 The temporal-ban lineage (§13's ancestry)
 
-- **fail2ban**[147]: the UX archetype — findtime/maxretry/bantime vocabulary, expiry, recidive jails — adopted wholesale in §13.3's constants, moved from log-tap to wire, from filesystem state to kernel map + ledger, from grep patterns to weighted scores with OTel evidence. Not extensible to HTTP sessions; not distributed; not observable beyond file logs.
+- **fail2ban**[147]: the UX archetype — findtime/maxretry/bantime vocabulary, expiry, recidive jails — adopted wholesale in [§13 — Rate Limiting, DoS Response and Temporary Bans](#13-rate-limiting-dos-response--temporary-bans)'s constants, moved from log-tap to wire, from filesystem state to kernel map + ledger, from grep patterns to weighted scores with OTel evidence. Not extensible to HTTP sessions; not distributed; not observable beyond file logs.
 
-- **CrowdSec remediation components** (crowdsec-blocklists, bouncers): the distributed/community evolution of the same idea — borrowed as an optional intel input (§4.2), not as the enforcement path.
+- **CrowdSec remediation components** (crowdsec-blocklists, bouncers): the distributed/community evolution of the same idea — borrowed as an optional intel input ([§4 — Related Work — What We Borrow, Where We Sit](#4-related-work--what-we-borrow-where-we-sit)), not as the enforcement path.
 
 - **sshguard / ssh-blame-class tools**: single-protocol ancestors; nothing past vocabulary to borrow.
 
@@ -2159,4 +2159,4 @@ These tools are *complementary deployments*, not competitors. A Trishula cluster
 Every project above is good at its altitude. Trishula's reason to exist: **no project spans the altitudes this problem needs**. The altitudes:
 kernel-speed enforcement; full-HTTP deep inspection; a signature corpus with parity discipline;
 positive security; bot/behavior detection; a specified temporal-ban algorithm — all compiled from one
-CRD surface a developer can read. The project also commits to teaching the wire (§7). Some projects own an altitude better: Coraza's CRS fidelity, Tetragon's in-kernel enforcement, Cilium's east-west. The design composes with them or defers to them explicitly. The honest boundary: Trishula is not a replacement for the stack below it. It is the missing north-south layer that makes the stack comprehensible to developers.
+CRD surface a developer can read. The project also commits to teaching the wire ([§7 — Teach-the-Web Curriculum](#7-teach-the-web-curriculum)). Some projects own an altitude better: Coraza's CRS fidelity, Tetragon's in-kernel enforcement, Cilium's east-west. The design composes with them or defers to them explicitly. The honest boundary: Trishula is not a replacement for the stack below it. It is the missing north-south layer that makes the stack comprehensible to developers.
